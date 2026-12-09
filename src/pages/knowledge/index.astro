@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getArticles, homeBlock } from '../../utils/content';
+import { render } from 'astro:content';
+const all = await getArticles();
+const intro = await homeBlock('knowledge');
+const Intro = intro ? (await render(intro)).Content : null;
+const sections = [
+  { t: '翻墙基础', paths: ['/fanqiang/', '/articles/fanqiang-meaning/', '/articles/why-access-differs/', '/knowledge/network-proxy/', '/articles/privacy-consumer-risks/'] },
+  { t: '梯子与术语', paths: ['/ladder/', '/knowledge/airport-vpn/', '/articles/magic-ladder-terms/', '/network/'] },
+  { t: '测速与稳定性', paths: ['/speedtest/', '/articles/why-speedtest-varies/', '/articles/judge-stability/'] },
+];
+const byPath = (p: string) => all.find((a) => a.data.canonicalPath === p)!;
+---
+<BaseLayout title="翻墙梯子知识百科｜翻墙、梯子、节点与测速基础知识｜翻墙梯子" description="翻墙梯子知识百科：什么是翻墙、什么是梯子、梯子与机场和VPN的区别、网络代理、节点线路流量、测速指标等基础知识的系统入口。" path="/knowledge/" crumbs={[{ name: '知识百科', path: '/knowledge/' }]}>
+  <header class="page-head">
+    <p class="kicker">Knowledge Encyclopedia</p>
+    <h1>翻墙梯子知识百科</h1>
+    {Intro && <div class="lede"><Intro /></div>}
+  </header>
+  {sections.map((s) => (
+    <section>
+      <div class="section-head"><h2>{s.t}</h2></div>
+      <div class="article-list">
+        {s.paths.map(byPath).map((a) => (
+          <article><h3><a href={a.data.canonicalPath}>{a.data.title}</a></h3><p>{a.data.summary}</p></article>
+        ))}
+      </div>
+    </section>
+  ))}
+  <p style="margin-top:24px"><a class="btn" href="/faq/">查看 35 条常见问题</a> <a class="btn" href="/articles/">全部原创文章</a></p>
+</BaseLayout>

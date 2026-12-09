@@ -1,0 +1,39 @@
+---
+import type { Brand } from '../utils/data';
+import { yuan, subscriptionLabel } from '../utils/data';
+interface Props { brand: Brand; summary?: string; suits?: string[]; cautions?: string[]; tags?: string[]; headingLevel?: 'h2' | 'h3'; showLink?: boolean }
+const { brand: b, summary, suits = [], cautions = [], tags = [], headingLevel = 'h3', showLink = true } = Astro.props;
+const H = headingLevel;
+const d = b.derived;
+const lineShort = (b.nodes.lineType || (b.nodes.lineDetail.length ? '分地区专线（见详情）' : '资料未说明')).replace(/（.*?）/g, '');
+const testLabel = [d.hasLatencyChart && '延迟整理图', d.hasOwnerTest && '站长测速', d.hasProviderTest && '品牌方测速'].filter(Boolean).join('、') || '暂无测速资料';
+---
+<article class="brand-row" id={`brand-${b.slug}`}>
+  <span class="mono" aria-hidden="true">{b.mono}</span>
+  <div>
+    <H><a href={`/brands/${b.slug}/`}>{b.name}</a>{b.englishName && <span class="muted small" style="font-weight:400"> · {b.englishName}</span>}</H>
+    <div>
+      {tags.map((t) => <span class="tag">{t}</span>)}
+      <span class="tag status">资料：品牌方提供</span>
+    </div>
+    <dl class="brand-facts">
+      <div><dt>最低已知月付</dt><dd>{yuan(d.minMonthly)}<span class="muted small"> / {d.entryGB} GB</span></dd></div>
+      <div><dt>最高月流量档</dt><dd>{d.maxGB} GB</dd></div>
+      <div><dt>线路（品牌宣称）</dt><dd>{lineShort}</dd></div>
+      <div><dt>订阅链接政策</dt><dd>{subscriptionLabel[b.devices.subscriptionLevel]}</dd></div>
+    </dl>
+    {summary && <p>{summary}</p>}
+    {(suits.length > 0 || cautions.length > 0) && (
+      <div class="brand-lists">
+        {suits.length > 0 && <div><h4>适合需求</h4><ul>{suits.slice(0, 3).map((s) => <li>{s}</li>)}</ul></div>}
+        {cautions.length > 0 && <div><h4>已知限制 / 需注意</h4><ul>{cautions.slice(0, 3).map((s) => <li>{s}</li>)}</ul></div>}
+      </div>
+    )}
+    <div class="brand-actions">
+      {showLink && <a class="btn" href={`/brands/${b.slug}/`}>品牌详情与套餐</a>}
+      <a class="btn" href={`/compare/?b=${b.slug}`} rel="nofollow">加入对比</a>
+      {b.affiliateUrl && <a class="btn sponsored" href={b.affiliateUrl} rel="sponsored nofollow noopener" target="_blank">访问品牌（推广链接）</a>}
+      <span class="small">测速：{testLabel} · 资料日期 {b.checkedAt}</span>
+    </div>
+  </div>
+</article>

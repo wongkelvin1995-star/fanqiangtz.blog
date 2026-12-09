@@ -1,0 +1,19 @@
+---
+import ArticlePage from '../../layouts/ArticlePage.astro';
+import SpeedtestList from '../../components/SpeedtestList.astro';
+import { articleAt } from '../../utils/content';
+import { SITE } from '../../data/site';
+import { speedtests } from '../../utils/data';
+const a = await articleAt('/speedtest/');
+const itemList = {
+  '@type': 'ItemList',
+  name: '梯子网络测速档案',
+  itemListElement: speedtests.map((t, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(`/speedtest/${t.id}/`, SITE.url).href, name: `${t.brandName} ${t.timeWindow}` })),
+};
+---
+<ArticlePage article={a} crumbs={[{ name: '测速研究', path: '/speedtest/' }]} extraSchema={[itemList]}>
+  <section slot="before">
+    <h2 class="serif" id="archives">梯子网络测速研究中心：{speedtests.length} 份独立档案</h2>
+    <SpeedtestList />
+  </section>
+</ArticlePage>

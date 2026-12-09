@@ -1,0 +1,19 @@
+---
+import faq from '../data/faq.json';
+interface Props { limitPerGroup?: number; categories?: string[] }
+const { limitPerGroup, categories } = Astro.props;
+const groups = [...new Set(faq.map((f) => f.category))].filter((c) => !categories || categories.includes(c));
+---
+<div class="faq">
+  {groups.map((g) => (
+    <section>
+      <h3>{g}</h3>
+      {faq.filter((f) => f.category === g).slice(0, limitPerGroup ?? 99).map((f) => (
+        <details id={f.id} open>
+          <summary>{f.q}</summary>
+          <p>{f.a}{f.link && <> <a href={f.link}>延伸阅读</a></>}</p>
+        </details>
+      ))}
+    </section>
+  ))}
+</div>

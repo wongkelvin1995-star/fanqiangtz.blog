@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NavigationTool from '../components/NavigationTool.astro';
+import Toc from '../components/Toc.astro';
+import { render } from 'astro:content';
+import { articleAt, articleSchema, fmtDate } from '../utils/content';
+import { SITE } from '../data/site';
+import { defaultOrder, brands } from '../utils/data';
+const a = await articleAt('/navigation/');
+const { Content, headings } = await render(a);
+const itemList = {
+  '@type': 'ItemList', name: '梯子导航品牌列表（默认顺序）', numberOfItems: brands.length,
+  itemListElement: defaultOrder.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, url: new URL(`/brands/${b.slug}/`, SITE.url).href })),
+};
+---
+<BaseLayout title={a.data.seoTitle} description={a.data.description} path="/navigation/" crumbs={[{ name: '梯子导航', path: '/navigation/' }]} schema={[articleSchema(a), itemList]}>
+  <header class="page-head">
+    <p class="kicker">翻墙梯子导航与品牌选择中心</p>
+    <h1>{a.data.title}</h1>
+    <p class="lede">{a.data.summary}</p>
+    <p class="meta-line"><span>编辑：<a href={SITE.authorPath}>{SITE.author}</a></span><span>收录品牌：{brands.length} 家</span><span>品牌资料日期：{SITE.dataDate}</span><span>更新：{fmtDate(a.data.updated)}</span></p>
+    <p class="notice">导航中所有“访问品牌”按钮都是推广链接（带邀请码，本站可能获得返利），不是经本站核实的官网。推广关系不影响默认排序，排序规则见列表上方说明。<a href="/disclosure/">推广披露</a></p>
+  </header>
+  <h2 class="serif" id="tool">{brands.length} 家品牌筛选与排序</h2>
+  <NavigationTool />
+  <div class="article-layout" style="margin-top:48px">
+    <article>
+      <div class="article-body prose"><Content /></div>
+    </article>
+    <aside class="article-aside">
+      <Toc headings={headings} />
+      <h2>相关研究</h2>
+      <ul style="padding-left:18px;margin:0">
+        <li><a href="/articles/choose-ladder-navigation/">梯子导航怎么选</a></li>
+        <li><a href="/articles/read-navigation-data/">如何阅读品牌资料与套餐</a></li>
+        <li><a href="/recommend/">梯子推荐依据</a></li>
+        <li><a href="/compare/">品牌对比</a></li>
+      </ul>
+    </aside>
+  </div>
+</BaseLayout>

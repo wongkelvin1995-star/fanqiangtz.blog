@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Calculators from '../components/Calculators.astro';
+const checklist = [
+  '确认月流量需求，并留出 20%–30% 余量',
+  '核对套餐的计费周期：月付、季付、半年付、年付价格分别是多少',
+  '分清“年付折月价”与真实月付价',
+  '确认流量是每月重置还是一次性、不过期，未用完是否结转',
+  '查看节点倍率：是否全部 1x，高倍率节点会更快消耗流量',
+  '确认设备数限制，以及流量包是否另有设备限制',
+  '确认是否提供订阅链接、能否使用自己习惯的第三方客户端',
+  '查看退款政策与试用政策，保存条款截图',
+  '确认付款方式，以及优惠码的适用范围与次数限制',
+  '核对访问地址：推广链接不等于官网，付款前检查域名',
+  '首次购买优先选月付或最小周期，晚高峰多用几天再考虑长周期',
+  '了解所在地适用的法律法规与服务条款',
+];
+---
+<BaseLayout title="梯子套餐计算器｜年付折月、每GB成本与流量需求工具｜翻墙梯子" description="可直接使用的梯子消费决策工具：月付与年付成本计算器、每 GB 流量成本计算器、流量需求估算器、多品牌套餐比较器与购买前检查清单。" path="/tools/" crumbs={[{ name: '研究工具', path: '/tools/' }]}>
+  <header class="page-head">
+    <p class="kicker">消费决策与网络研究工具</p>
+    <h1>梯子套餐成本计算与选购工具</h1>
+    <p class="lede">以下工具在浏览器本地计算，不上传任何输入。多品牌比较器的价格来自本站品牌资料库；其他计算器可以输入任意套餐的数字。</p>
+  </header>
+  <div class="page-layout">
+    <div>
+      <Calculators />
+      <div class="calc" id="checklist">
+        <h3>网络服务选购检查清单</h3>
+        <p class="small muted">逐项勾选，勾选状态只保存在当前页面。</p>
+        <ul class="checklist" data-checklist>
+          {checklist.map((c, i) => <li><label><input type="checkbox" id={`ck-${i}`} /> <span>{c}</span></label></li>)}
+        </ul>
+        <p class="out" data-progress>已完成 0 / {checklist.length} 项</p>
+      </div>
+      <section>
+        <h2 class="serif">计算口径说明</h2>
+        <p>年付折月价 = 年付总价 ÷ 12。它只是把一次性支付的年费摊到每个月，便于和月付比较，不能当作可以单独按月购买的价格。</p>
+        <p>每 GB 成本必须在相同口径下比较：周期套餐用“总价 ÷（月流量 × 覆盖月数）”，前提是每个月都用满；不限时流量包用“总价 ÷ 总流量”。如果节点不是 1x 倍率，实际可用流量要除以倍率。周期套餐未用完的流量一般不结转，所以用不满时真实单价会高于计算结果。</p>
+        <p>流量需求估算器中的单位用量（网页约 0.15 GB/小时、1080p 约 2.5 GB/小时、4K 约 7 GB/小时）是常见量级的粗略参考，不同平台码率差异很大，结果只用于判断档位。相关分析见 <a href="/articles/value-ladder/">高性价比梯子怎么判断</a> 和 <a href="/articles/monthly-vs-yearly/">月付与年付有什么区别</a>。</p>
+      </section>
+    </div>
+    <aside class="article-aside">
+      <nav class="toc" aria-label="工具目录"><h2>工具目录</h2><ol>
+        <li><a href="#calc-cost">月付与年付成本</a></li><li><a href="#calc-pergb">每 GB 成本</a></li><li><a href="#calc-need">流量需求估算</a></li><li><a href="#calc-compare">多品牌套餐比较</a></li><li><a href="#checklist">选购检查清单</a></li>
+      </ol></nav>
+      <h2>相关页面</h2>
+      <ul style="padding-left:18px;margin:0"><li><a href="/pricing/">梯子价格对比表</a></li><li><a href="/compare/">品牌对比</a></li><li><a href="/navigation/">梯子导航筛选</a></li></ul>
+    </aside>
+  </div>
+</BaseLayout>
+<script>
+  const list = document.querySelector('[data-checklist]');
+  const out = document.querySelector('[data-progress]');
+  list?.addEventListener('change', () => {
+    const all = list.querySelectorAll('input');
+    const done = list.querySelectorAll('input:checked').length;
+    if (out) out.textContent = `已完成 ${done} / ${all.length} 项${done === all.length ? '，可以进入下一步比较' : ''}`;
+  });
+</script>

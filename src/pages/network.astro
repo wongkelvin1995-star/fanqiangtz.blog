@@ -1,0 +1,28 @@
+---
+import ArticlePage from '../layouts/ArticlePage.astro';
+import { articleAt } from '../utils/content';
+import { brands } from '../utils/data';
+const a = await articleAt('/network/');
+---
+<ArticlePage article={a} crumbs={[{ name: '知识百科', path: '/knowledge/' }, { name: '节点、线路与流量', path: '/network/' }]}>
+  <section slot="after">
+    <h2 class="serif">资料库中的线路与节点宣称一览</h2>
+    <p class="small muted">下表逐字整理自品牌资料库（{brands[0].checkedAt}），属于品牌方宣称，本站未对线路类型做独立核验。</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>品牌</th><th>线路类型（宣称）</th><th>节点</th><th>协议</th><th>倍率</th></tr></thead>
+        <tbody>
+          {brands.map((b) => (
+            <tr>
+              <td><a href={`/brands/${b.slug}/`}>{b.name}</a></td>
+              <td>{b.nodes.lineType || b.nodes.lineDetail.join('；') || '资料未说明'}</td>
+              <td>{b.nodes.count ? `${b.nodes.count}${b.nodes.countPlus ? '+' : ''} 个` : '—'}，{b.nodes.regions.length} 个地区</td>
+              <td>{b.nodes.protocol ?? '资料未说明'}</td>
+              <td>{b.nodes.multiplier ?? '资料未说明'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</ArticlePage>

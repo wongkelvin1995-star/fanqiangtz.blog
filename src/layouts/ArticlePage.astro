@@ -1,0 +1,56 @@
+---
+/** 文章与专题页通用版式：文章正文 + 可选专题组件（slot="before" / slot="after"）。 */
+import BaseLayout from './BaseLayout.astro';
+import Toc from '../components/Toc.astro';
+import { render } from 'astro:content';
+import { SITE } from '../data/site';
+import { getArticles, articleSchema, fmtDate, type Article } from '../utils/content';
+interface Props { article: Article; crumbs: { name: string; path: string }[]; extraSchema?: Record<string, unknown>[]; image?: string }
+const { article: a, crumbs, extraSchema = [], image } = Astro.props;
+const { Content, headings } = await render(a);
+const all = await getArticles();
+const sameGroup = all.filter((x) => x.data.group === a.data.group && x.id !== a.id);
+const next = all.find((x) => x.data.num === a.data.num + 1);
+const prev = all.find((x) => x.data.num === a.data.num - 1);
+---
+<BaseLayout title={a.data.seoTitle} description={a.data.description} path={a.data.canonicalPath} ogType="article" crumbs={crumbs} schema={[articleSchema(a), ...extraSchema]} image={image}>
+  <div class="article-layout">
+    <article>
+      <header class="page-head">
+        <p class="kicker">{a.data.group} · 原创研究第 {String(a.data.num).padStart(2, '0')} 篇</p>
+        <h1>{a.data.title}</h1>
+        <p class="meta-line">
+          <span>作者：<a href={SITE.authorPath}>{SITE.author}</a></span>
+          <span>发布：<time datetime={fmtDate(a.data.published)}>{fmtDate(a.data.published)}</time></span>
+          <span>更新：<time datetime={fmtDate(a.data.updated)}>{fmtDate(a.data.updated)}</time></span>
+          <span>品牌资料日期：{SITE.dataDate}</span>
+        </p>
+      </header>
+      <div class="summary-box"><strong>本文摘要：</strong>{a.data.summary}</div>
+      <slot name="before" />
+      <div class="article-body prose">
+        <Content />
+      </div>
+      <slot name="after" />
+      <p class="notice info">本文资料来源：本站品牌资料库（品牌方提供，资料日期 {SITE.dataDate}）与站长提供的测速整理。使用跨境网络服务前，请了解所在地适用的法律法规及服务条款。发现错误请看 <a href="/corrections/">资料纠错</a>。</p>
+      <nav class="two-col" aria-label="上一篇与下一篇" style="margin-top:24px">
+        <div>{prev && <><span class="small muted">上一篇</span><br /><a href={prev.data.canonicalPath}>{prev.data.title}</a></>}</div>
+        <div style="text-align:right">{next && <><span class="small muted">下一篇</span><br /><a href={next.data.canonicalPath}>{next.data.title}</a></>}</div>
+      </nav>
+    </article>
+    <aside class="article-aside">
+      <Toc headings={headings} />
+      <h2>同组研究</h2>
+      <ul style="padding-left:18px;margin:0 0 20px">
+        {sameGroup.map((x) => <li><a href={x.data.canonicalPath}>{x.data.title}</a></li>)}
+      </ul>
+      <h2>导航入口</h2>
+      <ul style="padding-left:18px;margin:0">
+        <li><a href="/navigation/">梯子导航中心</a></li>
+        <li><a href="/brands/">梯子品牌大全</a></li>
+        <li><a href="/tools/">套餐成本计算工具</a></li>
+        <li><a href="/faq/">35 条常见问题</a></li>
+      </ul>
+    </aside>
+  </div>
+</BaseLayout>

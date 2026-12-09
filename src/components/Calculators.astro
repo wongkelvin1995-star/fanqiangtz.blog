@@ -1,0 +1,135 @@
+---
+import { brands } from '../utils/data';
+import { SITE } from '../data/site';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+// 多品牌套餐比较器的数据：只含资料中出现的周期套餐价格
+const planData = brands.flatMap((b) =>
+  b.plans.cyclic.map((p) => ({ brand: b.name, slug: b.slug, plan: p.name, gb: p.gbPerMonth, prices: p.prices, note: p.note ?? '' })),
+);
+---
+<div class="calc" data-calc="cost">
+  <h3 id="calc-cost">月付与年付成本计算器</h3>
+  <div class="row">
+    <label>月付价格（¥）<input type="number" min="0" step="0.01" name="monthly" value="25" inputmode="decimal" /></label>
+    <label>年付总价（¥）<input type="number" min="0" step="0.01" name="yearly" value="240" inputmode="decimal" /></label>
+    <label>每月流量（GB）<input type="number" min="1" step="1" name="gb" value="150" inputmode="numeric" /></label>
+    <label>计划使用月数<input type="number" min="1" max="36" step="1" name="months" value="12" inputmode="numeric" /></label>
+  </div>
+  <output class="out" aria-live="polite"></output>
+</div>
+<div class="calc" data-calc="pergb">
+  <h3 id="calc-pergb">每 GB 流量成本计算器</h3>
+  <div class="row">
+    <label>套餐类型
+      <select name="type">
+        <option value="cycle">周期套餐（流量每月重置）</option>
+        <option value="pack">不限时流量包（一次性，不过期）</option>
+      </select>
+    </label>
+    <label>支付金额（¥）<input type="number" min="0" step="0.01" name="price" value="240" inputmode="decimal" /></label>
+    <label data-cycle-only>覆盖月数<input type="number" min="1" step="1" name="months" value="12" inputmode="numeric" /></label>
+    <label><span data-gb-label>每月流量（GB）</span><input type="number" min="1" step="1" name="gb" value="150" inputmode="numeric" /></label>
+    <label>节点倍率<input type="number" min="0.1" step="0.1" name="rate" value="1" inputmode="decimal" /></label>
+  </div>
+  <output class="out" aria-live="polite"></output>
+</div>
+{!compact && (
+  <>
+    <div class="calc" data-calc="need">
+      <h3 id="calc-need">套餐流量需求估算器</h3>
+      <p class="small muted">以下单位用量为粗略参考值，实际消耗取决于码率、平台与使用习惯。</p>
+      <div class="row">
+        <label>每天网页/社交/AI 对话（小时）<input type="number" min="0" step="0.5" name="web" value="2" /></label>
+        <label>每天 1080p 视频（小时）<input type="number" min="0" step="0.5" name="hd" value="1" /></label>
+        <label>每天 4K 视频（小时）<input type="number" min="0" step="0.5" name="uhd" value="0" /></label>
+        <label>每月下载/同步（GB）<input type="number" min="0" step="1" name="dl" value="10" /></label>
+        <label>使用天数/月<input type="number" min="1" max="31" step="1" name="days" value="30" /></label>
+      </div>
+      <output class="out" aria-live="polite"></output>
+    </div>
+    <div class="calc" data-calc="compare" data-date={SITE.dataDate}>
+      <h3 id="calc-compare">多品牌套餐比较器</h3>
+      <p class="small muted">从资料库中选择最多 3 个周期套餐，按同一计费周期比较总价、折月价与每 GB 成本。</p>
+      <div class="row">
+        {[1, 2, 3].map((i) => (
+          <label>套餐 {i}
+            <select name={`p${i}`}>
+              <option value="">— 不选 —</option>
+              {planData.map((p, idx) => <option value={idx}>{p.brand} · {p.plan}（{p.gb} GB/月）</option>)}
+            </select>
+          </label>
+        ))}
+        <label>比较周期
+          <select name="cycle">
+            <option>月付</option><option>季付</option><option>半年付</option><option selected>年付</option>
+          </select>
+        </label>
+      </div>
+      <div class="out" aria-live="polite" data-compare-out>请选择套餐。</div>
+      <script type="application/json" id="plan-data" set:html={JSON.stringify(planData)} />
+    </div>
+  </>
+)}
+<script>
+  const fmt = (n: number) => (Number.isFinite(n) ? '¥' + (+n.toFixed(2)).toString() : '—');
+  const val = (root: Element, n: string) => Number((root.querySelector(`[name=${n}]`) as HTMLInputElement | null)?.value);
+  const bind = (sel: string, fn: (root: HTMLElement) => void) => {
+    document.querySelectorAll<HTMLElement>(sel).forEach((root) => {
+      root.addEventListener('input', () => fn(root));
+      root.addEventListener('change', () => fn(root));
+      fn(root);
+    });
+  };
+  bind('[data-calc=cost]', (r) => {
+    const m = val(r, 'monthly'), y = val(r, 'yearly'), gb = val(r, 'gb'), months = Math.max(1, Math.round(val(r, 'months')));
+    const out = r.querySelector('output')!;
+    if (!(m > 0) || !(y > 0) || !(gb > 0)) { out.textContent = '请输入大于 0 的月付价、年付价与流量。'; return; }
+    const payMonthly = m * months;
+    const save = m * 12 - y;
+    const breakEven = Math.ceil(y / m);
+    out.innerHTML = `年付折月价：<strong>${fmt(y / 12)}</strong>/月（换算值，不是可单独购买的月付价）；年付相对 12 个月月付${save >= 0 ? '节省' : '多付'} <strong>${fmt(Math.abs(save))}</strong>。<br>`
+      + `计划用 ${months} 个月：逐月月付共 ${fmt(payMonthly)}；一次性年付需 ${fmt(y)}${months < 12 ? `，其中约 ${12 - months} 个月可能用不到` : ''}。`
+      + `<br>按月付价计算，使用满 <strong>${breakEven}</strong> 个月后年付才开始划算。每 GB：月付 ${fmt(m / gb)}，年付折算 ${fmt(y / 12 / gb)}。`;
+  });
+  bind('[data-calc=pergb]', (r) => {
+    const type = (r.querySelector('[name=type]') as HTMLSelectElement).value;
+    r.querySelector<HTMLElement>('[data-cycle-only]')!.hidden = type === 'pack';
+    r.querySelector('[data-gb-label]')!.textContent = type === 'pack' ? '总流量（GB）' : '每月流量（GB）';
+    const price = val(r, 'price'), gb = val(r, 'gb'), rate = val(r, 'rate') || 1, months = Math.max(1, Math.round(val(r, 'months')));
+    const out = r.querySelector('output')!;
+    if (!(price > 0) || !(gb > 0)) { out.textContent = '请输入有效的金额与流量。'; return; }
+    const total = type === 'pack' ? gb : gb * months;
+    const effective = total / rate;
+    out.innerHTML = `账面总流量 ${total} GB，账面每 GB <strong>${fmt(price / total)}</strong>。`
+      + (rate !== 1 ? `<br>按 ${rate}x 倍率扣费，实际可用约 ${+effective.toFixed(1)} GB，实际每 GB <strong>${fmt(price / effective)}</strong>。` : '')
+      + (type === 'cycle' ? '<br>注意：周期套餐每月未用完的流量通常不结转，用不满时实际每 GB 成本会更高。' : '<br>不限时流量包不过期，但需留意是否有设备数限制。');
+  });
+  bind('[data-calc=need]', (r) => {
+    const days = val(r, 'days') || 30;
+    // 粗略参考：网页/社交/AI 约 0.15 GB/小时；1080p 约 2.5 GB/小时；4K 约 7 GB/小时
+    const total = (val(r, 'web') * 0.15 + val(r, 'hd') * 2.5 + val(r, 'uhd') * 7) * days + (val(r, 'dl') || 0);
+    const out = r.querySelector('output')!;
+    const tier = total <= 60 ? '年付小包（约 40–80 GB/月）或入门档' : total <= 150 ? '入门档（约 100–150 GB/月）' : total <= 400 ? '中档（约 200–400 GB/月）' : total <= 900 ? '高档（约 500–900 GB/月）' : '顶档（1000 GB/月以上）或多份套餐';
+    out.innerHTML = `估算每月约 <strong>${Math.round(total)} GB</strong>。建议留出 20%–30% 余量，可先看 <strong>${tier}</strong>。<a href="/traffic/">了解大流量套餐</a>`;
+  });
+  const dataEl = document.getElementById('plan-data');
+  if (dataEl) {
+    const plans: { brand: string; slug: string; plan: string; gb: number; prices: Record<string, number>; note: string }[] = JSON.parse(dataEl.textContent || '[]');
+    const months: Record<string, number> = { 月付: 1, 季付: 3, 半年付: 6, 年付: 12 };
+    bind('[data-calc=compare]', (r) => {
+      const cycle = (r.querySelector('[name=cycle]') as HTMLSelectElement).value;
+      const picked = [1, 2, 3].map((i) => (r.querySelector(`[name=p${i}]`) as HTMLSelectElement).value).filter(Boolean).map((v) => plans[Number(v)]);
+      const out = r.querySelector<HTMLElement>('[data-compare-out]')!;
+      const dataDate = r.dataset.date ?? '';
+      if (!picked.length) { out.textContent = '请选择套餐。'; return; }
+      const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+      const rows = picked.map((p) => {
+        const price = p.prices[cycle];
+        const m = months[cycle];
+        return `<tr><td><a href="/brands/${p.slug}/">${esc(p.brand)}</a> · ${esc(p.plan)}${p.note ? '（' + esc(p.note) + '）' : ''}</td><td class="num">${p.gb} GB</td><td class="num">${price !== undefined ? fmt(price) : '资料未列出'}</td><td class="num">${price !== undefined ? fmt(price / m) : '—'}</td><td class="num">${price !== undefined ? fmt(price / m / p.gb) : '—'}</td></tr>`;
+      }).join('');
+      out.innerHTML = `<div class="table-scroll"><table><thead><tr><th>套餐</th><th class="num">月流量</th><th class="num">${cycle}总价</th><th class="num">折合每月</th><th class="num">每 GB</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small muted" style="margin:6px 0 0">价格来自品牌资料库（${dataDate}），以结算页为准。</p>`;
+    });
+  }
+</script>

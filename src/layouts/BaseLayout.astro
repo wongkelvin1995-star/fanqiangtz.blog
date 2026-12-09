@@ -1,0 +1,135 @@
+---
+import '../styles/global.css';
+import { SITE, NAV, FOOTER_GROUPS } from '../data/site';
+
+interface Crumb { name: string; path: string }
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  ogType?: 'website' | 'article';
+  schema?: Record<string, unknown>[];
+  crumbs?: Crumb[];
+  noindex?: boolean;
+  image?: string;
+}
+const { title, description, path, ogType = 'website', schema = [], crumbs = [], noindex = false, image } = Astro.props;
+const canonical = new URL(path, SITE.url).href;
+const current = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
+const graph: Record<string, unknown>[] = [...schema];
+if (crumbs.length) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: '首页', path: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.path, SITE.url).href })),
+  });
+}
+const ld = graph.length ? JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c') : '';
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="author" content={SITE.author} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={new URL(image, SITE.url).href} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <meta name="theme-color" content="#173B63" />
+    {ld && <script type="application/ld+json" set:html={ld} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到正文</a>
+    <div class="topbar">
+      <div class="wrap">
+        <span>机场推荐 · 翻墙梯子 · 梯子导航 · 消费者研究　｜　品牌资料日期 {SITE.dataDate}</span>
+        <span>本站链接到品牌的地址均为推广链接，详见 <a href="/disclosure/">推广披露</a></span>
+      </div>
+    </div>
+    <header class="masthead">
+      <div class="wrap">
+        <a class="logo" href="/" title="返回首页"><strong>翻墙梯子</strong><span>Fanqiang Navigation</span></a>
+        <form class="site-search" role="search" action="/navigation/" method="get" data-search>
+          <label class="sr-only" for="q">搜索品牌、文章与知识</label>
+          <input id="q" name="q" type="search" placeholder="搜索品牌、文章、知识…" autocomplete="off" aria-controls="search-results" />
+          <button type="submit">搜索</button>
+          <ul id="search-results" class="search-results" hidden></ul>
+        </form>
+      </div>
+    </header>
+    <nav class="mainnav" aria-label="主导航">
+      <div class="wrap">
+        <ul>
+          {NAV.map((n) => <li><a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
+      </div>
+    </nav>
+    <main id="main" class="wrap">
+      {crumbs.length > 0 && (
+        <nav class="breadcrumbs" aria-label="面包屑">
+          <ol>
+            <li><a href="/">首页</a></li>
+            {crumbs.map((c, i) => <li>{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.path}>{c.name}</a>}</li>)}
+          </ol>
+        </nav>
+      )}
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="grid">
+          <div>
+            <p class="logo" style="margin:0 0 8px"><strong style="font-size:24px">翻墙梯子</strong></p>
+            <p class="small">由{SITE.author}编辑的中文翻墙知识与梯子导航博客。本站不是任何机场品牌的官方网站，不出售网络服务。</p>
+            <p class="small"><a href="/disclosure/">推广披露</a> · <a href="/methodology/">编辑标准</a> · <a href="/corrections/">资料纠错</a></p>
+          </div>
+          {FOOTER_GROUPS.map((g) => (
+            <div>
+              <h2>{g.title}</h2>
+              <ul>{g.links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
+            </div>
+          ))}
+        </div>
+        <div class="legal">
+          <p>使用跨境网络服务前，请了解并遵守所在地适用的法律法规及服务商条款。本站内容仅供知识参考与消费比较，不构成任何法律、技术或购买建议。</p>
+          <p>品牌价格、流量与线路资料来自品牌方提供的资料库（资料日期 {SITE.dataDate}），实际以品牌结算页为准；测速资料为站长提供的单次记录，不代表长期表现。</p>
+          <p>© 2026 翻墙梯子 fanqiangtz.blog · 编辑：{SITE.author}</p>
+        </div>
+      </div>
+    </footer>
+    <script>
+      type Item = { t: string; u: string; k: string; d: string };
+      const form = document.querySelector<HTMLFormElement>('[data-search]');
+      const input = form?.querySelector<HTMLInputElement>('input');
+      const list = form?.querySelector<HTMLUListElement>('#search-results');
+      let index: Item[] | null = null;
+      const load = async () => (index ??= await fetch('/search-index.json').then((r) => r.json()).catch(() => []));
+      const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+      input?.addEventListener('focus', load, { once: true });
+      input?.addEventListener('input', async () => {
+        const q = input.value.trim().toLowerCase();
+        if (!list) return;
+        if (!q) { list.hidden = true; list.innerHTML = ''; return; }
+        const data: Item[] = await load();
+        const hits = data.filter((i) => (i.t + ' ' + i.k).toLowerCase().includes(q)).slice(0, 10);
+        list.innerHTML = hits.length
+          ? hits.map((h) => `<li><a href="${h.u}">${esc(h.t)}<small>${esc(h.d)}</small></a></li>`).join('')
+          : '<li><a href="/navigation/">没有找到匹配结果<small>前往梯子导航中心继续筛选</small></a></li>';
+        list.hidden = false;
+      });
+      document.addEventListener('click', (e) => { if (list && !form?.contains(e.target as Node)) list.hidden = true; });
+      input?.addEventListener('keydown', (e) => { if (e.key === 'Escape' && list) list.hidden = true; });
+    </script>
+  </body>
+</html>

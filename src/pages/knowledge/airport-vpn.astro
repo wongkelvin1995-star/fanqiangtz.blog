@@ -1,0 +1,6 @@
+---
+import ArticlePage from '../../layouts/ArticlePage.astro';
+import { articleAt } from '../../utils/content';
+const a = await articleAt('/knowledge/airport-vpn/');
+---
+<ArticlePage article={a} crumbs={[{ name: '知识百科', path: '/knowledge/' }, { name: '梯子、机场与VPN区别', path: '/knowledge/airport-vpn/' }]} />

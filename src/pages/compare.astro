@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { brands, yuan, subscriptionLabel, thirdPartyLabel, completeness } from '../utils/data';
+const list = [...brands].sort((a, b) => a.order - b.order);
+type B = (typeof list)[number];
+const rows: [string, (b: B) => string][] = [
+  ['最低已知月付', (b) => `${yuan(b.derived.minMonthly)}（${b.derived.entryGB} GB）`],
+  ['最高月流量档', (b) => `${b.derived.maxGB} GB`],
+  ['月付最低每 GB', (b) => (b.derived.bestMonthlyPerGB ? `≈¥${b.derived.bestMonthlyPerGB}` : '—')],
+  ['年付最低每 GB', (b) => (b.derived.bestYearlyPerGB ? `≈¥${b.derived.bestYearlyPerGB}` : '资料未列年付')],
+  ['计费周期', (b) => b.derived.cycles.join('、')],
+  ['年付小包', (b) => (b.derived.miniYear ? `${yuan(b.derived.miniYear)}/年起` : '无')],
+  ['不限时流量包', (b) => (b.plans.packs.length ? b.plans.packs.map((p) => `${p.gb}GB ${yuan(p.price)}`).join('；') : '无')],
+  ['独享/定制', (b) => (b.plans.custom.length ? b.plans.custom.map((p) => `${yuan(p.monthPrice)}/月`).join('；') : '无')],
+  ['线路（宣称）', (b) => b.nodes.lineType || b.nodes.lineDetail.join('；') || '资料未说明'],
+  ['节点', (b) => `${b.nodes.count ?? '—'}${b.nodes.countPlus ? '+' : ''} 个 / ${b.nodes.regions.length} 个地区`],
+  ['协议', (b) => b.nodes.protocol ?? '资料未说明'],
+  ['倍率', (b) => b.nodes.multiplier ?? '资料未说明'],
+  ['设备数', (b) => b.devices.deviceText ?? '资料未说明'],
+  ['支持系统', (b) => b.devices.platforms.join('、') || '—'],
+  ['订阅链接', (b) => subscriptionLabel[b.devices.subscriptionLevel]],
+  ['第三方客户端', (b) => thirdPartyLabel[b.devices.thirdPartyLevel]],
+  ['退款', (b) => b.service.refund ?? '资料未说明'],
+  ['付款方式', (b) => b.service.payment ?? '资料未说明'],
+  ['优惠码', (b) => (b.coupon ? `${b.coupon.code}${b.coupon.discount ? '（' + b.coupon.discount + '）' : ''}` : '—')],
+  ['测速资料', (b) => [b.derived.hasLatencyChart && '延迟整理图', b.derived.hasOwnerTest && '站长测速', b.derived.hasProviderTest && '品牌方测速'].filter(Boolean).join('、') || '暂无'],
+  ['资料完整度', (b) => `${completeness(b)}/9`],
+];
+---
+<BaseLayout title="梯子对比｜梯子品牌套餐、线路与条款横向比较｜翻墙梯子" description={`梯子对比工具：从 ${list.length} 家梯子品牌中任选 2–4 家，按入门价格、每 GB 成本、计费周期、线路宣称、协议、订阅政策、退款条款与测速资料逐项比较。`} path="/compare/" crumbs={[{ name: '梯子导航', path: '/navigation/' }, { name: '品牌对比', path: '/compare/' }]}>
+  <header class="page-head">
+    <p class="kicker">梯子对比</p>
+    <h1>梯子品牌对比：逐项比较价格、线路与服务条款</h1>
+    <p class="lede">勾选 2–4 个品牌，表格只显示所选品牌。所有项目都来自品牌资料库（{list[0].checkedAt}），只比较有明确来源的字段；“资料未说明”不等于品牌没有该项服务。</p>
+  </header>
+  <form class="box" data-compare-form aria-label="选择对比品牌">
+    <p class="small" style="margin:0 0 6px"><strong>选择品牌（最多 4 个）：</strong><span data-msg class="muted"></span></p>
+    {list.map((b, i) => <label class="tag" style="cursor:pointer"><input type="checkbox" name="b" value={b.slug} checked={i < 3} /> {b.name}</label>)}
+  </form>
+  <div class="table-scroll" style="margin-top:16px">
+    <table data-compare-table>
+      <thead><tr><th scope="col">项目</th>{list.map((b) => <th scope="col" data-col={b.slug}><a href={`/brands/${b.slug}/`}>{b.name}</a></th>)}</tr></thead>
+      <tbody>
+        {rows.map(([label, fn]) => <tr><th scope="row">{label}</th>{list.map((b) => <td data-col={b.slug}>{fn(b)}</td>)}</tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted">提示：表格默认显示前 3 个品牌；不启用 JavaScript 时显示全部品牌。价格以品牌结算页为准，测速资料不可跨时段横向排名。</p>
+  <section>
+    <h2 class="serif">怎样读这张对比表</h2>
+    <p>对比时先固定一个维度再看其他：如果每月用量在 150 GB 左右，先比较入门档的月付价与年付折月价；如果用量超过 500 GB，就看“年付最低每 GB”和最高流量档。线路类型一栏是品牌宣称，不同品牌对 IEPL、IPLC、BGP 的用法未必一致，本站没有独立核验，不建议只凭这一栏下结论。</p>
+    <p>订阅链接与第三方客户端政策决定了能否继续用自己习惯的客户端；退款与付款方式决定了出问题时的处理空间。对首次购买的读者，这两行往往比几块钱的价差更值得注意。更多判断方法见 <a href="/articles/read-navigation-data/">如何阅读梯子导航中的品牌资料及套餐信息</a> 与 <a href="/articles/value-ladder/">高性价比梯子怎么判断</a>。</p>
+  </section>
+</BaseLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-compare-form]');
+  const table = document.querySelector<HTMLTableElement>('[data-compare-table]');
+  const msg = document.querySelector('[data-msg]');
+  if (form && table) {
+    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name=b]')];
+    const pre = new URLSearchParams(location.search).getAll('b').flatMap((s) => s.split(','));
+    if (pre.length) {
+      const defaults = boxes.filter((x) => x.checked).map((x) => x.value);
+      const want = [...new Set([...pre, ...defaults])].slice(0, 3);
+      boxes.forEach((x) => (x.checked = want.includes(x.value)));
+    }
+    const apply = () => {
+      const sel = boxes.filter((x) => x.checked).map((x) => x.value);
+      table.querySelectorAll<HTMLElement>('[data-col]').forEach((c) => (c.hidden = !sel.includes(c.dataset.col!)));
+      if (msg) msg.textContent = `已选 ${sel.length} 个`;
+    };
+    form.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (boxes.filter((x) => x.checked).length > 4) { t.checked = false; if (msg) msg.textContent = '最多选择 4 个品牌'; return; }
+      apply();
+    });
+    apply();
+  }
+</script>

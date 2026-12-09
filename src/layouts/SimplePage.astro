@@ -1,0 +1,31 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { SITE } from '../data/site';
+interface Props { title: string; seoTitle: string; description: string; path: string; kicker?: string; crumbs?: { name: string; path: string }[]; schema?: Record<string, unknown>[]; noindex?: boolean }
+const { title, seoTitle, description, path, kicker = '关于本站', crumbs, schema = [], noindex } = Astro.props;
+const page = { '@type': 'WebPage', name: title, description, inLanguage: 'zh-CN', url: new URL(path, SITE.url).href, dateModified: SITE.launchDate };
+---
+<BaseLayout title={seoTitle} description={description} path={path} crumbs={crumbs ?? [{ name: title, path }]} schema={[page, ...schema]} noindex={noindex}>
+  <div class="page-layout">
+    <article>
+      <header class="page-head">
+        <p class="kicker">{kicker}</p>
+        <h1>{title}</h1>
+        <p class="meta-line"><span>编辑：<a href={SITE.authorPath}>{SITE.author}</a></span><span>更新：{SITE.launchDate}</span></p>
+      </header>
+      <div class="article-body prose"><slot /></div>
+    </article>
+    <aside class="article-aside">
+      <h2>本站信任体系</h2>
+      <ul style="padding-left:18px;margin:0">
+        <li><a href="/about/">关于本站</a></li>
+        <li><a href="/author/anan/">作者啊南</a></li>
+        <li><a href="/methodology/">编辑与测速研究标准</a></li>
+        <li><a href="/disclosure/">推广及商业关系披露</a></li>
+        <li><a href="/corrections/">资料纠错与更新</a></li>
+        <li><a href="/privacy/">隐私政策</a></li>
+        <li><a href="/contact/">联系与反馈</a></li>
+      </ul>
+    </aside>
+  </div>
+</BaseLayout>

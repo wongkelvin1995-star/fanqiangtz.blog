@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FaqList from '../components/FaqList.astro';
+import faq from '../data/faq.json';
+import { SITE } from '../data/site';
+const schema = [{ '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }];
+---
+<BaseLayout title="翻墙梯子常见问题｜35 条翻墙、梯子导航与套餐问答｜翻墙梯子" description="翻墙梯子 FAQ：35 条常见问题，覆盖翻墙基础知识、梯子导航、套餐价格、网络测速与消费风险，每条附延伸阅读。" path="/faq/" crumbs={[{ name: '常见问题', path: '/faq/' }]} schema={schema}>
+  <div class="page-layout">
+    <article>
+      <header class="page-head">
+        <p class="kicker">FAQ · {faq.length} 条</p>
+        <h1>翻墙梯子常见问题</h1>
+        <p class="lede">按五个主题整理的常见问题。答案以本站知识文章与品牌资料库（{SITE.dataDate}）为依据，全部问题默认展开，点击问题可收起。</p>
+      </header>
+      <FaqList />
+    </article>
+    <aside class="article-aside">
+      <h2>按主题跳转</h2>
+      <ul style="padding-left:18px;margin:0">{[...new Set(faq.map((f) => f.category))].map((c) => <li>{c}</li>)}</ul>
+    </aside>
+  </div>
+</BaseLayout>

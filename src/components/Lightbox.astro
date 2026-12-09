@@ -1,0 +1,22 @@
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大查看" hidden>
+  <button type="button" data-close>关闭 ✕</button>
+  <img alt="" />
+</div>
+<script>
+  const box = document.getElementById('lightbox')!;
+  const img = box.querySelector('img')!;
+  let last: HTMLElement | null = null;
+  const close = () => { box.classList.remove('open'); box.hidden = true; img.removeAttribute('src'); last?.focus(); };
+  document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) =>
+    b.addEventListener('click', () => {
+      last = b;
+      img.src = b.dataset.zoom!;
+      img.alt = b.querySelector('img')?.alt ?? '';
+      box.hidden = false;
+      box.classList.add('open');
+      box.querySelector<HTMLButtonElement>('[data-close]')!.focus();
+    }),
+  );
+  box.addEventListener('click', (e) => { if (e.target === box || (e.target as HTMLElement).dataset.close !== undefined) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.classList.contains('open')) close(); });
+</script>

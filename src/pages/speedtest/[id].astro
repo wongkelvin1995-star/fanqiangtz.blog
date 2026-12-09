@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Toc from '../../components/Toc.astro';
+import SpeedFigure from '../../components/SpeedFigure.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { speedtests, brandBySlug } from '../../utils/data';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const notes: CollectionEntry<'speedtests'>[] = await getCollection('speedtests');
+  // 只有同时具备结构化数据与原创解说的档案才生成页面
+  return speedtests.filter((t) => notes.some((n) => n.data.id === t.id)).map((t) => ({ params: { id: t.id }, props: { t, note: notes.find((n) => n.data.id === t.id)! } }));
+}
+const { t, note } = Astro.props;
+const { Content, headings } = await render(note);
+const b = brandBySlug(t.brandSlug)!;
+const path = `/speedtest/${t.id}/`;
+const others = speedtests.filter((x) => x.id !== t.id);
+const missing = '本档案图片未显示';
+const schema = [{
+  '@type': 'Article', headline: note.data.title, description: note.data.description, inLanguage: 'zh-CN',
+  datePublished: SITE.launchDate, dateModified: SITE.launchDate, mainEntityOfPage: new URL(path, SITE.url).href,
+  author: { '@type': 'Person', name: SITE.author, url: new URL(SITE.authorPath, SITE.url).href },
+  ...(t.image && { image: new URL(t.image.src, SITE.url).href }),
+}];
+---
+<BaseLayout title={note.data.seoTitle} description={note.data.description} path={path} ogType="article" schema={schema} image={t.image?.src}
+  crumbs={[{ name: '测速研究', path: '/speedtest/' }, { name: `${t.brandName} ${t.timeWindow}`, path }]}>
+  <div class="article-layout">
+    <article>
+      <header class="page-head">
+        <p class="kicker">梯子网络测速研究中心 · 独立档案</p>
+        <h1>{note.data.title}</h1>
+        <p class="meta-line"><span>品牌：<a href={`/brands/${b.slug}/`}>{b.name}</a></span><span>整理：<a href={SITE.authorPath}>{SITE.author}</a></span><span>档案发布：{SITE.launchDate}</span><span>数据来源：{t.source}</span></p>
+      </header>
+      <div class="summary-box"><strong>档案摘要：</strong>{note.data.summary}</div>
+      {t.image && <SpeedFigure src={t.image.src} width={t.image.width} height={t.image.height} alt={note.data.imageAlt} caption={note.data.caption} eager />}
+      <h2 class="serif" id="data">档案数据（文字版）</h2>
+      <div class="table-scroll">
+        <table>
+          <tbody>
+            <tr><th>品牌</th><td>{t.brandName}</td><th>测试指标</th><td>{t.metric}</td></tr>
+            <tr><th>测试日期</th><td>{t.dateText}</td><th>测试时间</th><td>北京时间 {t.timeWindow}（UTC+8）</td></tr>
+            <tr><th>测试地点</th><td>{t.location}</td><th>网络时段</th><td>{t.period}</td></tr>
+            <tr><th>网络运营商</th><td>资料未提供</td><th>测试设备 / 软件</th><td>资料未提供（客户端截图整理）</td></tr>
+            <tr><th>协议</th><td>{t.protocol ?? '资料未注明'}</td><th>样本数量</th><td>{t.total} 个节点，单次读数</td></tr>
+            <tr><th>响应 / 超时</th><td>{t.responded} / {t.timeouts}{t.timeoutNodes.length ? `（${t.timeoutNodes.join('、')}）` : ''}</td><th>响应率</th><td>{t.rate}%</td></tr>
+            <tr><th>平均延迟</th><td>{t.avg} ms（不含超时）</td><th>最低 / 最高</th><td>{t.min} ms / {t.max} ms</td></tr>
+            <tr><th>下载 / 上传</th><td>{missing}</td><th>抖动 / 丢包率</th><td>{missing}</td></tr>
+            <tr><th>图片来源</th><td>{t.image ? '站长提供的整理图（数值未修改）' : '无图片，仅文字资料'}</td><th>核查状态</th><td>站长提供，本站未复测</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>分地区延迟</h3>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>地区</th><th class="num">节点</th><th class="num">响应</th><th class="num">平均</th><th class="num">范围</th><th>平均延迟对比（0–120 ms）</th></tr></thead>
+          <tbody>
+            {t.regions.map((r) => (
+              <tr>
+                <td>{r.region}</td><td class="num">{r.nodes}</td><td class="num">{r.responded}</td>
+                <td class="num">{r.avg != null ? `${r.avg} ms` : '超时'}</td>
+                <td class="num">{r.avg != null ? `${r.min}–${r.max} ms` : '—'}</td>
+                <td>{r.avg != null && <div class="bar" role="img" aria-label={`平均 ${r.avg} 毫秒`}><i style={`width:${Math.min(100, (r.avg / 120) * 100)}%`} /></div>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {(t.auxiliary || t.lowNodes || t.highNodes || t.abnormal || t.nodeNote) && (
+        <ul class="small">
+          {t.auxiliary && <li>辅助策略（不计入统计）：{t.auxiliary}</li>}
+          {t.lowNodes && <li>低延迟节点：{t.lowNodes}</li>}
+          {t.highNodes && <li>高延迟节点：{t.highNodes}</li>}
+          {t.abnormal && <li>异常节点：{t.abnormal}</li>}
+          {t.nodeNote && <li>节点说明：{t.nodeNote}</li>}
+        </ul>
+      )}
+      <div class="article-body prose"><Content /></div>
+      <p class="notice">单次客户端延迟记录不代表长期稳定性、下载速度或任何服务的可用性；不同档案测试时段不同，不能横向排名。资料错误请看 <a href="/corrections/">资料纠错</a>。</p>
+    </article>
+    <aside class="article-aside">
+      <Toc headings={headings} />
+      <h2>品牌资料</h2>
+      <p><a href={`/brands/${b.slug}/`}>{b.name} 品牌资料、套餐与导航</a></p>
+      <h2>其他测速档案</h2>
+      <ul style="padding-left:18px;margin:0">{others.map((o) => <li><a href={`/speedtest/${o.id}/`}>{o.brandName} {o.timeWindow}</a></li>)}</ul>
+    </aside>
+  </div>
+  <Lightbox />
+</BaseLayout>

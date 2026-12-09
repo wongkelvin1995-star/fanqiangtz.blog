@@ -1,0 +1,25 @@
+{
+  "_note": "编辑配置：品牌中文名 → 英文 slug 与显示用简称。资料事实一律来自同目录的原始 MD，本文件不含任何事实数据。",
+  "brands": {
+    "灵动云": { "slug": "lingdongyun", "mono": "灵" },
+    "暮光加速": { "slug": "twilight", "mono": "暮" },
+    "微风网络": { "slug": "breezenet", "mono": "微" },
+    "飞猫云": { "slug": "flycat", "mono": "猫" },
+    "隐形人": { "slug": "invisible", "mono": "隐" },
+    "梯子云": { "slug": "laddercloud", "mono": "梯" },
+    "大佬云": { "slug": "dalaoyun", "mono": "佬" },
+    "飞V": { "slug": "flyv", "mono": "V", "aliases": ["FLYV", "飞v"] },
+    "浪网": { "slug": "wavenet", "mono": "浪" },
+    "无忧连接": { "slug": "wuyou", "mono": "忧" },
+    "Firefly": { "slug": "firefly", "mono": "F" },
+    "唯兔云": { "slug": "onlyrabbit", "mono": "兔" },
+    "灵猫网络": { "slug": "lingmao", "mono": "灵" },
+    "全球云": { "slug": "quanqiuyun", "mono": "全" },
+    "跨界云": { "slug": "kuajieyun", "mono": "跨" },
+    "闪跃": { "slug": "flashleap", "mono": "闪" },
+    "Sogo云": { "slug": "sogo", "mono": "S" },
+    "星岛梦": { "slug": "stardream", "mono": "星" },
+    "光速云": { "slug": "lightspeed", "mono": "光" },
+    "U1S1（有一说一）": { "slug": "u1s1", "mono": "U" }
+  }
+}

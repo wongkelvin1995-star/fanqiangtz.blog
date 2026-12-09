@@ -1,0 +1,518 @@
+[
+  {
+    "id": "flycat-1100",
+    "brandSlug": "flycat",
+    "brandName": "飞猫云",
+    "dateText": "2026-11-30 至 2026-12-02 之间（具体日期未注明）",
+    "dateExact": null,
+    "dateRange": [
+      "2026-11-30",
+      "2026-12-02"
+    ],
+    "timeWindow": "11:00–12:00",
+    "location": "中国测试（不含具体地区）",
+    "isp": null,
+    "device": null,
+    "software": null,
+    "period": "午前网络活跃期 / 午间网络高峰期",
+    "source": "站长提供（原套餐节点测试整理）",
+    "protocol": "VLESS",
+    "metric": "客户端节点延迟（ms）",
+    "total": 19,
+    "responded": 18,
+    "timeouts": 1,
+    "timeoutNodes": [
+      "日本高级-IEPL03"
+    ],
+    "rate": 94.7,
+    "avg": 73.1,
+    "min": 43,
+    "max": 102,
+    "regions": [
+      {
+        "region": "日本",
+        "nodes": 5,
+        "responded": 4,
+        "avg": 44,
+        "min": 43,
+        "max": 46
+      },
+      {
+        "region": "台湾",
+        "nodes": 3,
+        "responded": 3,
+        "avg": 57.3,
+        "min": 57,
+        "max": 58
+      },
+      {
+        "region": "香港",
+        "nodes": 1,
+        "responded": 1,
+        "avg": 70,
+        "min": 70,
+        "max": 70
+      },
+      {
+        "region": "新加坡",
+        "nodes": 5,
+        "responded": 5,
+        "avg": 79.6,
+        "min": 77,
+        "max": 81
+      },
+      {
+        "region": "美国",
+        "nodes": 5,
+        "responded": 5,
+        "avg": 99.8,
+        "min": 98,
+        "max": 102
+      }
+    ],
+    "auxiliary": null,
+    "lowNodes": null,
+    "highNodes": null,
+    "abnormal": null,
+    "nodeNote": "本次为测试套餐的 19 个节点样本，飞猫云全部节点为 63 个；节点名称带 IEPL 字样，不代表独立核验过的线路类型；台湾、香港、新加坡、美国 4 个地区在午间高峰 100% 响应",
+    "download": null,
+    "upload": null,
+    "jitter": null,
+    "packetLoss": null,
+    "image": null,
+    "verification": "owner-provided"
+  },
+  {
+    "id": "flyv-1700",
+    "brandSlug": "flyv",
+    "brandName": "飞V",
+    "dateText": "2026-11-30 至 2026-12-02 之间（具体日期未注明）",
+    "dateExact": null,
+    "dateRange": [
+      "2026-11-30",
+      "2026-12-02"
+    ],
+    "timeWindow": "17:00–18:00",
+    "location": "中国测试（不含具体地区）",
+    "isp": null,
+    "device": null,
+    "software": null,
+    "period": "傍晚网络预高峰期 / 晚间网络高峰启动期",
+    "source": "站长提供（原套餐测试截图整理）",
+    "protocol": null,
+    "metric": "客户端节点延迟（ms）",
+    "total": 60,
+    "responded": 59,
+    "timeouts": 1,
+    "timeoutNodes": [
+      "美国04"
+    ],
+    "rate": 98.3,
+    "avg": 39.6,
+    "min": 9,
+    "max": 104,
+    "regions": [
+      {
+        "region": "新加坡",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 11.3,
+        "min": 9,
+        "max": 15
+      },
+      {
+        "region": "香港",
+        "nodes": 20,
+        "responded": 20,
+        "avg": 25.4,
+        "min": 23,
+        "max": 34
+      },
+      {
+        "region": "台湾",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 35.3,
+        "min": 31,
+        "max": 38
+      },
+      {
+        "region": "日本",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 46.8,
+        "min": 45,
+        "max": 52
+      },
+      {
+        "region": "美国",
+        "nodes": 10,
+        "responded": 9,
+        "avg": 99.7,
+        "min": 97,
+        "max": 104
+      }
+    ],
+    "auxiliary": "自动选择 49 ms｜故障转移 49 ms｜DIRECT 13 ms",
+    "lowNodes": "新加坡07 9 ms、新加坡08 9 ms、新加坡04 10 ms、新加坡09 10 ms、新加坡03 11 ms、新加坡05 11 ms",
+    "highNodes": "美国05 104 ms、美国08 103 ms、美国09 101 ms、美国06 100 ms、美国07 99 ms",
+    "abnormal": null,
+    "nodeNote": null,
+    "download": null,
+    "upload": null,
+    "jitter": null,
+    "packetLoss": null,
+    "image": {
+      "src": "/images/speedtests/flyv-node-latency-1700-1800.webp",
+      "width": 1325,
+      "height": 2000
+    },
+    "verification": "owner-provided"
+  },
+  {
+    "id": "invisible-0700",
+    "brandSlug": "invisible",
+    "brandName": "隐形人",
+    "dateText": "2026-11-30 至 2026-12-02 之间（具体日期未注明）",
+    "dateExact": null,
+    "dateRange": [
+      "2026-11-30",
+      "2026-12-02"
+    ],
+    "timeWindow": "07:00–08:00",
+    "location": "中国测试（不含具体地区）",
+    "isp": null,
+    "device": null,
+    "software": null,
+    "period": "早间网络上升期 / 早间通勤高峰期",
+    "source": "站长提供（原套餐节点测试整理）",
+    "protocol": "VLESS",
+    "metric": "客户端节点延迟（ms）",
+    "total": 60,
+    "responded": 57,
+    "timeouts": 3,
+    "timeoutNodes": [
+      "日本04",
+      "日本05",
+      "新加坡08"
+    ],
+    "rate": 95,
+    "avg": 74,
+    "min": 53,
+    "max": 114,
+    "regions": [
+      {
+        "region": "日本",
+        "nodes": 10,
+        "responded": 8,
+        "avg": 54.1,
+        "min": 53,
+        "max": 55
+      },
+      {
+        "region": "香港",
+        "nodes": 20,
+        "responded": 20,
+        "avg": 66,
+        "min": 65,
+        "max": 68
+      },
+      {
+        "region": "台湾",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 70.1,
+        "min": 67,
+        "max": 78
+      },
+      {
+        "region": "新加坡",
+        "nodes": 10,
+        "responded": 9,
+        "avg": 73.4,
+        "min": 72,
+        "max": 75
+      },
+      {
+        "region": "美国",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 110.6,
+        "min": 109,
+        "max": 114
+      }
+    ],
+    "auxiliary": "自动选择 71 ms｜故障转移 71 ms｜DIRECT 7 ms",
+    "lowNodes": null,
+    "highNodes": null,
+    "abnormal": null,
+    "nodeNote": "节点名称带 IEPL 字样，不代表独立核验过的线路类型",
+    "download": null,
+    "upload": null,
+    "jitter": null,
+    "packetLoss": null,
+    "image": {
+      "src": "/images/speedtests/invisible-node-latency-0700-0800.webp",
+      "width": 1330,
+      "height": 2000
+    },
+    "verification": "owner-provided"
+  },
+  {
+    "id": "laddercloud-1400",
+    "brandSlug": "laddercloud",
+    "brandName": "梯子云",
+    "dateText": "2026-11-30 至 2026-12-02 之间（具体日期未注明）",
+    "dateExact": null,
+    "dateRange": [
+      "2026-11-30",
+      "2026-12-02"
+    ],
+    "timeWindow": "14:00–15:00",
+    "location": "中国测试（不含具体地区）",
+    "isp": null,
+    "device": null,
+    "software": null,
+    "period": "下午办公网络平稳期 / 下午网络活跃期",
+    "source": "站长提供（原套餐节点测试）",
+    "protocol": null,
+    "metric": "客户端节点延迟（ms）",
+    "total": 49,
+    "responded": 48,
+    "timeouts": 1,
+    "timeoutNodes": [
+      "日本01"
+    ],
+    "rate": 98,
+    "avg": 81.8,
+    "min": 57,
+    "max": 207,
+    "regions": [
+      {
+        "region": "台湾",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 60.1,
+        "min": 57,
+        "max": 66
+      },
+      {
+        "region": "新加坡",
+        "nodes": 8,
+        "responded": 8,
+        "avg": 78.9,
+        "min": 75,
+        "max": 82
+      },
+      {
+        "region": "香港",
+        "nodes": 20,
+        "responded": 20,
+        "avg": 84.8,
+        "min": 68,
+        "max": 207
+      },
+      {
+        "region": "美国",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 100,
+        "min": 97,
+        "max": 105
+      },
+      {
+        "region": "日本",
+        "nodes": 1,
+        "responded": 0,
+        "avg": null,
+        "min": null,
+        "max": null,
+        "timeoutOnly": true
+      }
+    ],
+    "auxiliary": null,
+    "lowNodes": "台湾09 57 ms、台湾01 58 ms、台湾08 58 ms、台湾04 59 ms、台湾05 59 ms、台湾07 59 ms",
+    "highNodes": null,
+    "abnormal": "日本01 超时、香港04 203 ms、香港20 207 ms",
+    "nodeNote": null,
+    "download": null,
+    "upload": null,
+    "jitter": null,
+    "packetLoss": null,
+    "image": {
+      "src": "/images/speedtests/laddercloud-node-latency-1400-1500.webp",
+      "width": 1333,
+      "height": 2000
+    },
+    "verification": "owner-provided"
+  },
+  {
+    "id": "lingdongyun-2000",
+    "brandSlug": "lingdongyun",
+    "brandName": "灵动云",
+    "dateText": "2026-11-29",
+    "dateExact": "2026-11-29",
+    "dateRange": [
+      "2026-11-29"
+    ],
+    "timeWindow": "20:00–21:00",
+    "location": "中国测试（不含具体地区）",
+    "isp": null,
+    "device": null,
+    "software": null,
+    "period": "晚间网络核心高峰期（黄金拥堵档）",
+    "source": "站长提供（灵动云官方客户端截图）",
+    "protocol": null,
+    "metric": "客户端节点延迟（ms）",
+    "total": 60,
+    "responded": 60,
+    "timeouts": 0,
+    "timeoutNodes": [],
+    "rate": 100,
+    "avg": 41.8,
+    "min": 10,
+    "max": 103,
+    "regions": [
+      {
+        "region": "新加坡",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 11.7,
+        "min": 10,
+        "max": 18
+      },
+      {
+        "region": "香港",
+        "nodes": 20,
+        "responded": 20,
+        "avg": 27.1,
+        "min": 26,
+        "max": 29
+      },
+      {
+        "region": "台湾",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 36.6,
+        "min": 34,
+        "max": 39
+      },
+      {
+        "region": "日本",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 48.8,
+        "min": 46,
+        "max": 52
+      },
+      {
+        "region": "美国",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 99.5,
+        "min": 96,
+        "max": 103
+      }
+    ],
+    "auxiliary": null,
+    "lowNodes": null,
+    "highNodes": null,
+    "abnormal": null,
+    "nodeNote": null,
+    "download": null,
+    "upload": null,
+    "jitter": null,
+    "packetLoss": null,
+    "image": {
+      "src": "/images/speedtests/lingdongyun-node-latency-2026-11-29-2000-2100.webp",
+      "width": 1874,
+      "height": 2000
+    },
+    "verification": "owner-provided"
+  },
+  {
+    "id": "twilight-0100",
+    "brandSlug": "twilight",
+    "brandName": "暮光加速",
+    "dateText": "2026-11-30 至 2026-12-02 之间（具体日期未注明）",
+    "dateExact": null,
+    "dateRange": [
+      "2026-11-30",
+      "2026-12-02"
+    ],
+    "timeWindow": "01:00–02:00",
+    "location": "中国测试（不含具体地区）",
+    "isp": null,
+    "device": null,
+    "software": null,
+    "period": "凌晨网络低峰期 / 深度低峰期",
+    "source": "站长提供（原套餐真实测试整理）",
+    "protocol": null,
+    "metric": "客户端节点延迟（ms）",
+    "total": 60,
+    "responded": 60,
+    "timeouts": 0,
+    "timeoutNodes": [],
+    "rate": 100,
+    "avg": 71.8,
+    "min": 42,
+    "max": 110,
+    "regions": [
+      {
+        "region": "日本",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 44.5,
+        "min": 42,
+        "max": 50
+      },
+      {
+        "region": "台湾",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 61.2,
+        "min": 59,
+        "max": 63
+      },
+      {
+        "region": "香港",
+        "nodes": 20,
+        "responded": 20,
+        "avg": 70.8,
+        "min": 68,
+        "max": 87
+      },
+      {
+        "region": "新加坡",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 80.4,
+        "min": 77,
+        "max": 85
+      },
+      {
+        "region": "美国",
+        "nodes": 10,
+        "responded": 10,
+        "avg": 103.1,
+        "min": 97,
+        "max": 110
+      }
+    ],
+    "auxiliary": "自动选择 79 ms｜故障转移 79 ms｜DIRECT 6 ms",
+    "lowNodes": "日本01 42 ms、日本06 42 ms、日本08 42 ms、日本09 42 ms、日本04 45 ms、日本05 45 ms、日本07 45 ms、日本02 46 ms",
+    "highNodes": "美国03 110 ms、美国07 107 ms、美国10 105 ms、美国04 / 美国08 104 ms",
+    "abnormal": null,
+    "nodeNote": null,
+    "download": null,
+    "upload": null,
+    "jitter": null,
+    "packetLoss": null,
+    "image": {
+      "src": "/images/speedtests/twilight-node-latency-0100-0200.webp",
+      "width": 1326,
+      "height": 2000
+    },
+    "verification": "owner-provided"
+  }
+]

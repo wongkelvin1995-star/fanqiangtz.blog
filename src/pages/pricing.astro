@@ -1,0 +1,14 @@
+---
+import ArticlePage from '../layouts/ArticlePage.astro';
+import PriceOverview from '../components/PriceOverview.astro';
+import { articleAt } from '../utils/content';
+import { brands } from '../utils/data';
+const a = await articleAt('/pricing/');
+---
+<ArticlePage article={a} crumbs={[{ name: '价格研究', path: '/pricing/' }]}>
+  <section slot="before">
+    <h2 class="serif" id="price-table">梯子套餐价格对比表（{brands.length} 家）</h2>
+    <PriceOverview />
+    <p><a class="btn" href="/tools/">打开成本计算器</a> <a class="btn" href="/budget/">便宜梯子研究</a> <a class="btn" href="/traffic/">大流量梯子研究</a></p>
+  </section>
+</ArticlePage>

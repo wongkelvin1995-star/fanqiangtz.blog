@@ -1,0 +1,29 @@
+---
+import SimplePage from '../layouts/SimplePage.astro';
+import FeedbackChannel from '../components/FeedbackChannel.astro';
+import { SITE } from '../data/site';
+---
+<SimplePage title="资料纠错与更新" seoTitle="资料纠错与更新记录｜翻墙梯子" description="如何向翻墙梯子反馈品牌价格、流量、退款条款或测速资料中的错误，本站如何核对与修正，以及资料更新记录。" path="/corrections/" kicker="纠错机制">
+  <h2>如何反馈</h2>
+  <FeedbackChannel />
+  <p>反馈时请尽量提供：</p>
+  <ol>
+    <li>出错的页面地址或品牌名称；</li>
+    <li>错误内容与你认为正确的信息；</li>
+    <li>信息来源，例如品牌公告、结算页截图（请先遮盖账户、订阅地址等个人信息）。</li>
+  </ol>
+  <h2>本站如何处理</h2>
+  <ul>
+    <li>编辑会核对来源；确认后更新品牌资料库并重新生成所有相关页面（首页、导航、价格表与品牌页使用同一数据源，会同步更新）。</li>
+    <li>无法确认的信息不会直接写入，而是标注为“待核查”。</li>
+    <li>修正后页面更新日期会随之变化，重要更正记录在下方。</li>
+  </ul>
+  <h2>更新记录</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>日期</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>2026-12-09</td><td>品牌资料库更新为 2026-12-08 版（20 家品牌）：新增大佬云；全部品牌的客户端说明更新为“支持导入 Clash 等第三方客户端，订阅链接一般需联系客服获取”（旧版资料中多家写明不提供订阅或只能使用官方客户端）；梯子云节点数更新为 51 个、浪网更新为 60 个，并补充多家品牌的各地区节点数、客服与退款信息；飞猫云、全球云推广链接邀请码更新。相关品牌页、文章与常见问题已同步修改。首页品牌介绍栏改为站长编辑推荐顺序。</td></tr>
+      <tr><td>{SITE.launchDate}</td><td>网站上线。导入品牌资料库（资料日期 2026-12-03，19 家品牌）与 6 份站长提供的节点延迟测速记录。</td></tr>
+    </tbody>
+  </table></div>
+</SimplePage>

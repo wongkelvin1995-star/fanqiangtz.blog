@@ -1,0 +1,27 @@
+{
+  "_note": "站长提供并核实的品牌官网地址（2026-12-09）。以 slug 为键；修改后重新 npm run build 即可同步到全站。verifiedBy/verifiedAt 会显示在页面上。",
+  "verifiedBy": "站长",
+  "verifiedAt": "2026-12-09",
+  "sites": {
+    "lingdongyun": "https://lingdongyun.site/",
+    "twilight": "https://muguang.lol/",
+    "breezenet": "https://breezenetwork.org/",
+    "flycat": "https://flycat.lat/",
+    "dalaoyun": "https://dalaoyungw.com/",
+    "invisible": "https://yinxingren.blog/",
+    "laddercloud": "https://tiziyun.homes/",
+    "flyv": "https://flyv.site/",
+    "wavenet": "https://langwang.sbs/",
+    "wuyou": "https://wuyoulink.net/",
+    "firefly": "https://fireflynet.homes/",
+    "onlyrabbit": "https://weitucloud.org/",
+    "lingmao": "https://lingmaonetwork.com/",
+    "quanqiuyun": "https://quanqiuyun.bid/",
+    "kuajieyun": "https://kuajieyun.blog/",
+    "flashleap": "https://shanyue.biz/",
+    "sogo": "https://sogocloud.org/",
+    "stardream": "https://starislanddream.com/",
+    "lightspeed": "https://guangsu.blog/",
+    "u1s1": "https://u1s1.cloud/"
+  }
+}

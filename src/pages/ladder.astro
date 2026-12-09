@@ -1,0 +1,10 @@
+---
+import ArticlePage from '../layouts/ArticlePage.astro';
+import { articleAt } from '../utils/content';
+const a = await articleAt('/ladder/');
+---
+<ArticlePage article={a} crumbs={[{ name: '翻墙知识', path: '/knowledge/' }, { name: '什么是翻墙梯子', path: '/ladder/' }]}>
+  <div slot="after" class="box alt">
+    <p style="margin:0"><strong>继续阅读：</strong><a href="/knowledge/airport-vpn/">梯子、机场与VPN的区别</a> · <a href="/articles/magic-ladder-terms/">常见网络术语解析</a> · <a href="/network/">节点、线路与流量</a> · <a href="/navigation/">打开梯子导航</a></p>
+  </div>
+</ArticlePage>

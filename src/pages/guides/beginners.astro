@@ -1,0 +1,10 @@
+---
+import ArticlePage from '../../layouts/ArticlePage.astro';
+import { articleAt } from '../../utils/content';
+const a = await articleAt('/guides/beginners/');
+---
+<ArticlePage article={a} crumbs={[{ name: '选购指南', path: '/guides/' }, { name: '新手指南', path: '/guides/beginners/' }]}>
+  <div slot="after" class="box alt">
+    <p style="margin:0"><strong>新手下一步：</strong><a href="/fanqiang/">先理解什么是翻墙</a> → <a href="/navigation/">用梯子导航筛选品牌</a> → <a href="/tools/">用计算器核对成本</a> → <a href="/articles/pre-purchase-checklist/">购买前检查清单</a></p>
+  </div>
+</ArticlePage>

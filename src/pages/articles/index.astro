@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import { getArticles } from '../../utils/content';
+import { SITE } from '../../data/site';
+const all = await getArticles();
+const schema = [{ '@type': 'Blog', name: `${SITE.name} 原创文章`, url: SITE.url + '/articles/', inLanguage: 'zh-CN', author: { '@type': 'Person', name: SITE.author },
+  blogPost: all.map((a) => ({ '@type': 'BlogPosting', headline: a.data.title, url: new URL(a.data.canonicalPath, SITE.url).href })) }];
+---
+<BaseLayout title="原创文章中心｜翻墙、翻墙梯子与梯子导航研究｜翻墙梯子" description={`翻墙梯子原创文章中心：${all.length} 篇深度研究，分为翻墙知识、翻墙梯子知识、梯子导航与品牌选择、套餐与消费者研究、测速与风险研究五组。`} path="/articles/" crumbs={[{ name: '原创文章', path: '/articles/' }]} schema={schema}>
+  <header class="page-head">
+    <p class="kicker">原创文章中心</p>
+    <h1>原创文章：{all.length} 篇翻墙梯子研究</h1>
+    <p class="lede">每篇文章回答一个明确问题。与专题页面主题重合的文章直接作为该专题页的正文发布（例如“什么是翻墙”发布在 /fanqiang/），因此部分链接指向专题页。</p>
+  </header>
+  <ArticleList />
+</BaseLayout>

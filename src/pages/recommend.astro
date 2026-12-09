@@ -1,0 +1,28 @@
+---
+import ArticlePage from '../layouts/ArticlePage.astro';
+import { articleAt } from '../utils/content';
+import { brands, yuan, completeness } from '../utils/data';
+const a = await articleAt('/recommend/');
+const pick = (arr: typeof brands, n = 3) => arr.slice(0, n);
+const groups = [
+  { title: '入门预算参考', rule: '规则：最低已知月付价格从低到高，取前 3（不含限时活动套餐）。', list: pick([...brands].sort((x, y) => (x.derived.minMonthly ?? 99) - (y.derived.minMonthly ?? 99) || x.order - y.order)), val: (b: (typeof brands)[number]) => `${yuan(b.derived.minMonthly)}/月 · ${b.derived.entryGB} GB` },
+  { title: '年付每 GB 成本参考', rule: '规则：周期套餐年付价 ÷ 12 ÷ 月流量，取最低值，前 3。', list: pick([...brands].filter((b) => b.derived.bestYearlyPerGB).sort((x, y) => (x.derived.bestYearlyPerGB ?? 9) - (y.derived.bestYearlyPerGB ?? 9))), val: (b: (typeof brands)[number]) => `≈¥${b.derived.bestYearlyPerGB}/GB` },
+  { title: '大流量参考', rule: '规则：周期套餐最高月流量从高到低，前 3。', list: pick([...brands].sort((x, y) => (y.derived.maxGB ?? 0) - (x.derived.maxGB ?? 0) || x.order - y.order)), val: (b: (typeof brands)[number]) => `${b.derived.maxGB} GB/月` },
+  { title: '资料最完整参考', rule: '规则：按资料完整度评分（测速、退款、客服、付款、协议、倍率等 9 项）从高到低，前 3。', list: pick([...brands].sort((x, y) => completeness(y) - completeness(x) || x.order - y.order)), val: (b: (typeof brands)[number]) => `完整度 ${completeness(b)}/9` },
+];
+---
+<ArticlePage article={a} crumbs={[{ name: '梯子推荐', path: '/recommend/' }]}>
+  <section slot="before">
+    <h2 class="serif">按公开规则生成的分类参考</h2>
+    <p class="notice">以下不是测试排名，也不是“最好”的结论：每一组都只按一条可复核的数据规则排序，规则写在组名下方。所有品牌链接均为推广链接，推广关系不影响排序（见 <a href="/disclosure/">推广披露</a>）。</p>
+    <div class="two-col">
+      {groups.map((g) => (
+        <div class="box">
+          <h3 style="margin-top:0">{g.title}</h3>
+          <p class="small muted">{g.rule}</p>
+          <ol class="ranklist">{g.list.map((b) => <li><a href={`/brands/${b.slug}/`}>{b.name}</a><span class="small muted">{g.val(b)}</span></li>)}</ol>
+        </div>
+      ))}
+    </div>
+  </section>
+</ArticlePage>

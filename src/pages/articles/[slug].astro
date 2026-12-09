@@ -1,0 +1,13 @@
+---
+import ArticlePage from '../../layouts/ArticlePage.astro';
+import { getArticles } from '../../utils/content';
+export async function getStaticPaths() {
+  const all = await getArticles();
+  // 只为正式 URL 位于 /articles/ 下的文章生成独立页面；其余文章是专题页正文，避免重复页面
+  return all
+    .filter((a) => a.data.canonicalPath === `/articles/${a.id}/`)
+    .map((a) => ({ params: { slug: a.id }, props: { article: a } }));
+}
+const { article } = Astro.props;
+---
+<ArticlePage article={article} crumbs={[{ name: '原创文章', path: '/articles/' }, { name: article.data.title, path: article.data.canonicalPath }]} />

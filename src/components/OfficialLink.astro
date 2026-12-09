@@ -1,0 +1,17 @@
+---
+/** 品牌官网链接：站长核实的官网可点击（不带邀请码，非推广链接）；未核实或缺失时如实标注。 */
+import type { Brand } from '../utils/data';
+interface Props { brand: Brand; showTag?: boolean }
+const { brand: b, showTag = true } = Astro.props;
+const host = b.officialUrl ? new URL(b.officialUrl).hostname : '';
+---
+{b.officialUrl ? (
+  <>
+    <a href={b.officialUrl} target="_blank" rel="nofollow noopener" class="official-link">{host}</a>
+    {showTag && (b.officialUrlStatus === 'owner-verified'
+      ? <span class="tag verified">站长已核实 · {b.officialVerifiedAt}</span>
+      : <span class="tag status">品牌方提供 · 未核实</span>)}
+  </>
+) : (
+  <span class="muted">资料未提供 · 待核查</span>
+)}

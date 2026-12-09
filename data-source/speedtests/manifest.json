@@ -1,0 +1,10 @@
+{
+  "_note": "测速图片与测速记录的对应关系。图片由站长提供（原始文件保存在 originals/，网站使用 public/images/speedtests/ 下的同内容副本，未修改任何数值）。id = 品牌slug-测试开始时间。",
+  "images": {
+    "flyv-1700": { "original": "originals/1.webp", "file": "/images/speedtests/flyv-node-latency-1700-1800.webp", "width": 1325, "height": 2000 },
+    "lingdongyun-2000": { "original": "originals/2.webp", "file": "/images/speedtests/lingdongyun-node-latency-2026-11-29-2000-2100.webp", "width": 1874, "height": 2000 },
+    "twilight-0100": { "original": "originals/3.webp", "file": "/images/speedtests/twilight-node-latency-0100-0200.webp", "width": 1326, "height": 2000 },
+    "laddercloud-1400": { "original": "originals/4.webp", "file": "/images/speedtests/laddercloud-node-latency-1400-1500.webp", "width": 1333, "height": 2000 },
+    "invisible-0700": { "original": "originals/5.webp", "file": "/images/speedtests/invisible-node-latency-0700-0800.webp", "width": 1330, "height": 2000 }
+  }
+}

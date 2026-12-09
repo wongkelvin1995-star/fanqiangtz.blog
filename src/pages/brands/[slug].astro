@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PlanTable from '../../components/PlanTable.astro';
+import Toc from '../../components/Toc.astro';
+import SpeedFigure from '../../components/SpeedFigure.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import OfficialLink from '../../components/OfficialLink.astro';
+import { getCollection, render } from 'astro:content';
+import { brands, testsForBrand, yuan, subscriptionLabel, thirdPartyLabel, completeness } from '../../utils/data';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('brandNotes');
+  return brands.map((b) => ({ params: { slug: b.slug }, props: { b, note: notes.find((n) => n.data.slug === b.slug) } }));
+}
+const { b, note } = Astro.props;
+const rendered = note ? await render(note) : null;
+const Content = rendered?.Content;
+const archives = testsForBrand(b.slug);
+const speedNotes = await getCollection('speedtests');
+const path = `/brands/${b.slug}/`;
+const d = b.derived;
+const title = `${b.name}｜品牌资料、套餐及导航指南`;
+const seoTitle = `${b.name}怎么样？套餐价格、线路与测速资料｜翻墙梯子`;
+const description = (note?.data.summary ?? `${b.name}品牌资料、套餐价格、线路节点与测速记录。`).slice(0, 120);
+const typeLabel: Record<string, string> = { 'latency-chart': '站长提供 · 宽带节点延迟整理', 'owner-test': '站长实测 · IPCheck.ing', 'provider-test': '品牌方提供测速/检测', pending: '待观察', other: '其他记录' };
+const tocHeadings = [
+  { depth: 2, slug: 'overview', text: '品牌速览' },
+  { depth: 2, slug: 'plans', text: '品牌套餐价格' },
+  ...(rendered?.headings ?? []),
+  { depth: 2, slug: 'nodes', text: '网络线路与节点资料' },
+  { depth: 2, slug: 'speedtest', text: '网络测速研究' },
+  { depth: 2, slug: 'service', text: '客户端、客服与优惠码' },
+  { depth: 2, slug: 'sources', text: '品牌导航及资料来源' },
+];
+const others = brands.filter((x) => x.slug !== b.slug);
+const schema = [{
+  '@type': 'WebPage', '@id': new URL(path, SITE.url).href + '#page', name: title, description, inLanguage: 'zh-CN',
+  dateModified: SITE.launchDate, author: { '@type': 'Person', name: SITE.author, url: new URL(SITE.authorPath, SITE.url).href },
+  about: { '@type': 'Brand', name: b.name, ...(b.englishName && { alternateName: b.englishName }) },
+}];
+---
+<BaseLayout title={seoTitle} description={description} path={path} schema={schema} crumbs={[{ name: '品牌大全', path: '/brands/' }, { name: b.name, path }]}>
+  <div class="article-layout">
+    <article>
+      <header class="page-head">
+        <p class="kicker">梯子品牌资料库 · 第 {String(b.order).padStart(2, '0')} 号</p>
+        <h1>{title}</h1>
+        <p class="meta-line"><span>编辑：<a href={SITE.authorPath}>{SITE.author}</a></span><span>资料日期：{b.checkedAt}</span><span>核查状态：品牌方提供，本站未独立核实</span><span>资料完整度：{completeness(b)}/9</span></p>
+        {note && <p class="lede">{note.data.summary}</p>}
+      </header>
+
+      <h2 class="serif" id="overview">品牌速览</h2>
+      <div class="table-scroll"><table><tbody>
+        <tr><th>中文名</th><td>{b.name}</td><th>英文名 / 别名</th><td>{[b.englishName, ...b.aliases].filter(Boolean).join('、') || '资料未提供'}</td></tr>
+        <tr><th>成立时间</th><td>{b.founded ?? '资料未提供'}</td><th>品牌定位（品牌方）</th><td>{b.positioning ?? '—'}</td></tr>
+        <tr><th>最低已知月付</th><td>{yuan(d.minMonthly)}（{d.entryGB} GB/月）</td><th>最高月流量档</th><td>{d.maxGB} GB/月</td></tr>
+        <tr><th>计费周期</th><td>{d.cycles.join('、')}</td><th>年付小包 / 流量包</th><td>{d.miniYear ? `小包 ${yuan(d.miniYear)}/年起` : '无年付小包'}；{d.hasPacks ? '有不限时流量包' : '无不限时流量包'}</td></tr>
+        <tr><th>设备数</th><td>{b.devices.deviceText ?? '资料未说明'}</td><th>订阅 / 第三方客户端</th><td>{subscriptionLabel[b.devices.subscriptionLevel]}；{thirdPartyLabel[b.devices.thirdPartyLevel]}</td></tr>
+      </tbody></table></div>
+      {note && (note.data.suits.length > 0 || note.data.cautions.length > 0) && (
+        <div class="brand-lists" style="margin-top:12px">
+          <div class="box"><h3>适合需求</h3><ul>{note.data.suits.map((s) => <li>{s}</li>)}</ul></div>
+          <div class="box"><h3>已知限制 / 需注意</h3><ul>{note.data.cautions.map((s) => <li>{s}</li>)}</ul></div>
+        </div>
+      )}
+
+      <h2 class="serif" id="plans">品牌套餐价格</h2>
+      <p class="small muted">以下为品牌资料库列出的全部套餐原价（未计优惠码），以品牌结算页为准。</p>
+      <PlanTable brand={b} />
+      {b.trafficRules.length > 0 && <><h3>流量规则</h3><ul>{b.trafficRules.map((r) => <li>{r}</li>)}</ul></>}
+
+      {Content && <div class="article-body prose"><Content /></div>}
+
+      <h2 class="serif" id="nodes">网络线路与节点资料</h2>
+      <p class="small muted">本节为品牌方公开资料的整理，线路类型与节点数量属于品牌宣称；本站实际核查的部分只有下方“网络测速研究”中列出的记录。</p>
+      <div class="table-scroll"><table><tbody>
+        <tr><th>节点地区</th><td>{b.nodes.text || '资料未提供'}</td></tr>
+        {b.nodes.regionCounts.length > 0 && <tr><th>各地区节点数</th><td>{b.nodes.regionCounts.map((r) => `${r.region} ${r.count}`).join('、')}</td></tr>}
+        <tr><th>线路类型</th><td>{b.nodes.lineType ?? '—'}{b.nodes.lineDetail.length > 0 && <ul style="margin:4px 0 0">{b.nodes.lineDetail.map((x) => <li>{x}</li>)}</ul>}</td></tr>
+        <tr><th>协议</th><td>{b.nodes.protocol ?? '资料未说明'}</td></tr>
+        <tr><th>倍率</th><td>{b.nodes.multiplier ?? '资料未说明'}</td></tr>
+        <tr><th>流媒体（品牌说明）</th><td>{b.media.streaming.join('、') || '—'}</td></tr>
+        <tr><th>AI 工具（品牌说明）</th><td>{b.media.ai.join('、') || '—'}{b.media.crossBorder && `；${b.media.crossBorder}`}</td></tr>
+      </tbody></table></div>
+      {b.media.notes.length > 0 && <ul class="small">{b.media.notes.map((x) => <li>{x}</li>)}</ul>}
+      {b.media.disclaimer && <p class="small muted">资料说明：{b.media.disclaimer}</p>}
+
+      <h2 class="serif" id="speedtest">网络测速研究</h2>
+      {archives.map((t) => {
+        const sn = speedNotes.find((n) => n.data.id === t.id)?.data;
+        return (
+          <div class="box" style="margin-bottom:16px">
+            <h3 style="margin-top:0"><a href={`/speedtest/${t.id}/`}>{sn?.title ?? `${b.name} ${t.timeWindow} 节点延迟档案`}</a></h3>
+            <p class="small muted">北京时间 {t.timeWindow} · {t.period} · {t.dateText} · {t.source}</p>
+            {t.image && sn && <SpeedFigure src={t.image.src} width={t.image.width} height={t.image.height} alt={sn.imageAlt} caption={sn.caption} />}
+            <p>{t.total} 个节点，响应 {t.responded} 个（{t.rate}%），平均延迟 {t.avg} ms，最低 {t.min} ms、最高 {t.max} ms。{sn?.summary}</p>
+            <p><a href={`/speedtest/${t.id}/`}>阅读完整测速解说（8 个研究模块）→</a></p>
+          </div>
+        );
+      })}
+      {b.tests.filter((t) => t.type !== 'latency-chart').length > 0 && <h3>补充测速与检测记录（原文整理）</h3>}
+      {b.tests.filter((t) => t.type !== 'latency-chart').map((t) => (
+        <div class="box alt" style="margin-bottom:12px">
+          <p style="margin:0 0 4px"><span class={`tag ${t.type === 'owner-test' ? 'status' : 'sponsored'}`}>{typeLabel[t.type]}</span> <strong>{t.header}</strong></p>
+          {t.lines.length > 0 && <ul class="small" style="margin:0">{t.lines.map((l) => <li>{l.trim()}</li>)}</ul>}
+        </div>
+      ))}
+      {b.tests.some((t) => t.type === 'provider-test') && <p class="small muted">品牌方测速多在高带宽测试线路（如 9 Gbps）上完成，反映节点带宽上限，不代表家庭宽带下的日常速度。</p>}
+      {b.tests.some((t) => t.type === 'latency-chart' && 'pending' in t && t.pending) && <p class="notice">本品牌另有一份 22:00–23:00 时段的节点延迟测速，站长原图尚未提供，暂不发布数据。</p>}
+      {!b.tests.length || b.tests.every((t) => t.type === 'pending') ? <p class="notice">本站暂无 {b.name} 的测速资料（资料库标注“待观察实测中”）。在拿到真实测试记录前，本站不对其速度与稳定性做任何判断。</p> : null}
+
+      <h2 class="serif" id="service">客户端、客服与优惠码</h2>
+      <div class="table-scroll"><table><tbody>
+        <tr><th>支持系统</th><td>{b.devices.platforms.join('、') || '资料未说明'}</td></tr>
+        <tr><th>使用方式</th><td>{b.devices.usage ?? '资料未说明'}</td></tr>
+        <tr><th>订阅链接</th><td>{b.devices.subscription ?? '资料未说明'}</td></tr>
+        <tr><th>第三方客户端</th><td>{b.devices.thirdParty ?? '资料未说明'}</td></tr>
+        {b.devices.other && <tr><th>其他设备</th><td>{b.devices.other}</td></tr>}
+        <tr><th>下载渠道</th><td>{b.devices.download ?? '资料未说明'}</td></tr>
+        <tr><th>客服渠道 / 时间</th><td>{b.service.channels ?? '资料未说明'}{b.service.hours && `；${b.service.hours}`}</td></tr>
+        <tr><th>退款</th><td>{b.service.refund ?? '资料未说明'}</td></tr>
+        <tr><th>试用</th><td>{b.service.trial ?? '资料未说明'}</td></tr>
+        <tr><th>付款方式</th><td>{b.service.payment ?? '资料未说明'}</td></tr>
+        <tr><th>优惠码</th><td>{b.coupon ? <>{b.coupon.code}{b.coupon.discount && `，${b.coupon.discount}`}{b.coupon.applies && `；适用：${b.coupon.applies}`}{b.coupon.excludes && `；不适用：${b.coupon.excludes}`}{b.coupon.limit && `；${b.coupon.limit}`}（实付以结算页为准）</> : '资料未提供'}</td></tr>
+        {b.service.antiFraud && <tr><th>品牌防骗提醒</th><td>{b.service.antiFraud}</td></tr>}
+      </tbody></table></div>
+      {b.service.other.length > 0 && <ul class="small">{b.service.other.map((x) => <li>{x}</li>)}</ul>}
+
+      <h2 class="serif" id="sources">品牌导航及资料来源</h2>
+      <div class="box">
+        <p><strong>官网地址：</strong><OfficialLink brand={b} /></p>
+        {b.affiliateUrl && <p><strong>推广注册链接：</strong><a class="btn sponsored" href={b.affiliateUrl} rel="sponsored nofollow noopener" target="_blank">访问 {b.name}（推广链接）</a></p>}
+        <p class="small">推广链接带有本站邀请码，通过它注册购买本站可能获得返利；这不改变品牌价格；梯子导航默认排序按公开规则计算，不含推广加权。推广链接不是官网真伪的证明，付款前请自行核对域名，见 <a href="/official-verification/">官网真伪核查</a>。</p>
+        <p class="small muted">资料来源：{b.sources.join('；')}。资料缺口：{b.missing.length ? b.missing.join('、') : '无'}。</p>
+      </div>
+      {b.steps.length > 0 && <><h3>品牌资料中的购买流程（供核对）</h3><ol class="small">{b.steps.map((s) => <li>{s}</li>)}</ol></>}
+      <p class="notice">使用跨境网络服务前，请了解所在地适用的法律法规及服务条款。资料有误请看 <a href="/corrections/">资料纠错</a>。</p>
+    </article>
+    <aside class="article-aside">
+      <Toc headings={tocHeadings} />
+      <h2>其他梯子品牌</h2>
+      <ul style="padding-left:18px;margin:0 0 16px">{others.map((o) => <li><a href={`/brands/${o.slug}/`}>{o.name}</a></li>)}</ul>
+      <p><a class="btn" href={`/compare/?b=${b.slug}`} rel="nofollow">与其他品牌对比</a></p>
+    </aside>
+  </div>
+  <Lightbox />
+</BaseLayout>

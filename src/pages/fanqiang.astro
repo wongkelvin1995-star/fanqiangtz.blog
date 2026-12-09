@@ -1,0 +1,10 @@
+---
+import ArticlePage from '../layouts/ArticlePage.astro';
+import { articleAt } from '../utils/content';
+const a = await articleAt('/fanqiang/');
+---
+<ArticlePage article={a} crumbs={[{ name: '翻墙知识', path: '/knowledge/' }, { name: '什么是翻墙', path: '/fanqiang/' }]}>
+  <div slot="after" class="box alt">
+    <p style="margin:0"><strong>继续阅读：</strong><a href="/articles/fanqiang-meaning/">翻墙是什么意思（词义与相关词汇）</a> · <a href="/ladder/">什么是翻墙梯子</a> · <a href="/knowledge/network-proxy/">翻墙与VPN、网络代理的区别</a> · <a href="/navigation/">梯子导航中心</a></p>
+  </div>
+</ArticlePage>

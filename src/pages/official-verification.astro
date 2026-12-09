@@ -1,0 +1,27 @@
+---
+import ArticlePage from '../layouts/ArticlePage.astro';
+import { articleAt } from '../utils/content';
+import { brands } from '../utils/data';
+import OfficialLink from '../components/OfficialLink.astro';
+const a = await articleAt('/official-verification/');
+const verified = brands.filter((b) => b.officialUrlStatus === 'owner-verified').length;
+const host = (u: string) => new URL(u).hostname;
+---
+<ArticlePage article={a} crumbs={[{ name: '消费风险观察', path: '/risk-watch/' }, { name: '官网真伪核查', path: '/official-verification/' }]}>
+  <section slot="before">
+    <h2 class="serif">品牌官网信息导航：核查状态一览</h2>
+    <p class="notice">“官网地址”一栏为站长核实的品牌官网（{verified} / {brands.length} 家，核实日期见状态栏），点击在新窗口打开，链接不带邀请码。“推广链接域名”是本站使用的带邀请码推广链接（本站可能获得返利），与官网域名不同属正常情况。官网可能更换域名，付款前请再次核对地址栏域名；发现失效或可疑请通过<a href="/corrections/">资料纠错</a>反馈。</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th>品牌</th><th>官网地址</th><th>官网核查状态</th><th>推广链接域名</th><th>品牌防骗提醒</th></tr></thead>
+      <tbody>{brands.map((b) => (
+        <tr>
+          <td><a href={`/brands/${b.slug}/`}>{b.name}</a></td>
+          <td><OfficialLink brand={b} showTag={false} /></td>
+          <td>{b.officialUrlStatus === 'owner-verified' ? <span class="tag verified">站长已核实 · {b.officialVerifiedAt}</span> : b.officialUrl ? <span class="tag status">品牌方提供 · 未核实</span> : <span class="tag">待核查</span>}</td>
+          <td>{b.affiliateUrl ? <span class="tag sponsored">{host(b.affiliateUrl)}（推广）</span> : '—'}</td>
+          <td class="small">{b.service.antiFraud ?? '—'}</td>
+        </tr>
+      ))}</tbody>
+    </table></div>
+  </section>
+</ArticlePage>

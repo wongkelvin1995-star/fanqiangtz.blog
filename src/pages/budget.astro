@@ -1,0 +1,23 @@
+---
+import ArticlePage from '../layouts/ArticlePage.astro';
+import { articleAt } from '../utils/content';
+import { brands, yuan } from '../utils/data';
+const a = await articleAt('/budget/');
+const minis = brands.flatMap((b) => b.plans.mini.map((m) => ({ b, m }))).sort((x, y) => x.m.yearPrice - y.m.yearPrice);
+const cheap = [...brands].filter((b) => (b.derived.minMonthly ?? 99) <= 20).sort((x, y) => (x.derived.minMonthly ?? 0) - (y.derived.minMonthly ?? 0));
+---
+<ArticlePage article={a} crumbs={[{ name: '价格研究', path: '/pricing/' }, { name: '便宜梯子', path: '/budget/' }]}>
+  <section slot="before">
+    <h2 class="serif">资料库中月付 ¥20 及以下的入门档</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>品牌</th><th class="num">月付起</th><th class="num">入门流量</th><th class="num">月付每 GB</th><th>退款资料</th></tr></thead>
+      <tbody>{cheap.map((b) => <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td class="num">{yuan(b.derived.minMonthly)}</td><td class="num">{b.derived.entryGB} GB</td><td class="num">≈{yuan((b.derived.minMonthly ?? 0) / (b.derived.entryGB ?? 1))}</td><td>{b.service.refund ?? '资料未说明'}</td></tr>)}</tbody>
+    </table></div>
+    <h2 class="serif">年付小包（按年价从低到高）</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>品牌</th><th>名称</th><th class="num">每月流量</th><th class="num">年价</th><th class="num">折合每月</th></tr></thead>
+      <tbody>{minis.map(({ b, m }) => <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{m.name}</td><td class="num">{m.gbPerMonth} GB</td><td class="num">{yuan(m.yearPrice)}</td><td class="num">≈{yuan(m.yearPrice / 12)}</td></tr>)}</tbody>
+    </table></div>
+    <p class="small muted">年付小包需要一次付清全年费用，且多数不适用优惠码；价格来自品牌资料库，以结算页为准。</p>
+  </section>
+</ArticlePage>

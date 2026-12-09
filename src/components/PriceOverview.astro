@@ -1,0 +1,36 @@
+---
+/** 全部品牌入门套餐价格对比表（首页模块 15 与 /pricing/ 共用，数据唯一来源 brands.json） */
+import { brands, yuan } from '../utils/data';
+interface Props { sortBy?: 'min' | 'order' }
+const { sortBy = 'min' } = Astro.props;
+const rows = [...brands].sort((a, b) => (sortBy === 'min' ? (a.derived.minMonthly ?? 999) - (b.derived.minMonthly ?? 999) || a.order - b.order : a.order - b.order));
+const entryPlan = (b: (typeof brands)[number]) => b.plans.cyclic.find((p) => p.prices['月付'] === b.derived.minMonthly && !(p.note ?? '').includes('限时'));
+---
+<div class="table-scroll">
+  <table>
+    <caption class="sr-only">梯子套餐入门价格对比</caption>
+    <thead>
+      <tr><th>品牌</th><th>入门套餐</th><th class="num">月流量</th><th class="num">月付</th><th class="num">年付</th><th class="num">年付折月</th><th>计费周期</th><th class="num">年付小包</th><th class="num">最高月流量</th></tr>
+    </thead>
+    <tbody>
+      {rows.map((b) => {
+        const p = entryPlan(b);
+        const y = p?.prices['年付'];
+        return (
+          <tr>
+            <td><a href={`/brands/${b.slug}/`}>{b.name}</a></td>
+            <td>{p?.name ?? '—'}</td>
+            <td class="num">{p ? `${p.gbPerMonth} GB` : '—'}</td>
+            <td class="num">{yuan(p?.prices['月付'])}</td>
+            <td class="num">{y ? yuan(y) : '资料未列出'}</td>
+            <td class="num">{y ? `≈${yuan(y / 12)}` : '—'}</td>
+            <td>{b.derived.cycles.join(' / ')}</td>
+            <td class="num">{b.derived.miniYear ? `${yuan(b.derived.miniYear)}/年` : '—'}</td>
+            <td class="num">{b.derived.maxGB} GB</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>
+<p class="small muted">价格为品牌资料库（{brands[0].checkedAt}）所列原价，未计入优惠码；年付折月是换算值，不能当作月付价购买。唯兔云另有“限时开放”的节假日套餐，未计入本表的入门价，见品牌详情页。</p>

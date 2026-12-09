@@ -1,0 +1,20 @@
+---
+import SimplePage from '../../layouts/SimplePage.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import { SITE } from '../../data/site';
+const person = { '@type': 'Person', name: SITE.author, url: new URL(SITE.authorPath, SITE.url).href, worksFor: { '@type': 'Organization', name: SITE.name, url: SITE.url + '/' } };
+---
+<SimplePage title="作者啊南" seoTitle="作者啊南｜翻墙梯子编辑" description="啊南是翻墙梯子（fanqiangtz.blog）的编辑，负责本站的翻墙知识文章、梯子导航资料整理、套餐比较与测速资料解读。" path="/author/anan/" kicker="作者介绍" schema={[person]} crumbs={[{ name: '关于本站', path: '/about/' }, { name: '作者啊南', path: '/author/anan/' }]}>
+  <p>啊南是本站编辑，负责翻墙知识文章的撰写与修订、梯子导航品牌资料的整理与更新、套餐价格比较，以及站长提供测速资料的解读。</p>
+  <h2>编辑职责</h2>
+  <ul>
+    <li>把品牌方提供的资料整理成统一字段，标注来源与核查状态，不擅自补全缺失信息。</li>
+    <li>按公开规则维护导航排序与分类，不把推广顺序伪装成测试排名。</li>
+    <li>为每份测速记录撰写解说，说明能确认什么、不能确认什么。</li>
+    <li>处理读者纠错并记录更新。</li>
+  </ul>
+  <h2>关于作者信息的说明</h2>
+  <p>本站不虚构作者履历、资质或使用经历。文章中只复述资料库中明确标注为“站长实测”的数据，不写未经记录的个人体验。作者与品牌之间的商业关系见 <a href="/disclosure/">推广披露</a>。</p>
+  <h2>啊南编辑的文章</h2>
+  <ArticleList />
+</SimplePage>

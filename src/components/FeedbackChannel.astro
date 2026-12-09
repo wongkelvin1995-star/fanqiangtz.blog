@@ -1,0 +1,6 @@
+---
+import { SITE } from '../data/site';
+---
+{SITE.feedbackEmail
+  ? <p><strong>反馈邮箱：</strong><a href={`mailto:${SITE.feedbackEmail}`}>{SITE.feedbackEmail}</a>。邮件标题请写“资料纠错 + 品牌或页面名称”。</p>
+  : <p class="notice"><strong>反馈邮箱：</strong>本站的公开反馈邮箱尚在设置中，开通后会第一时间公布在本页。在此之前，本站不会通过私信、群组或第三方账号以“本站名义”收集信息，请勿相信冒用本站名义的联系方式。</p>}

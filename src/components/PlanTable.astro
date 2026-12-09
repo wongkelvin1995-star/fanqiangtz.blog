@@ -1,0 +1,67 @@
+---
+import type { Brand } from '../utils/data';
+import { yuan, CYCLES } from '../utils/data';
+interface Props { brand: Brand }
+const { brand: b } = Astro.props;
+const p = b.plans;
+const cols = CYCLES.filter((c) => p.cyclic.some((x) => (x.prices as Record<string, number>)[c] !== undefined));
+const price = (x: (typeof p.cyclic)[number], c: string) => (x.prices as Record<string, number>)[c];
+---
+{p.cyclic.length > 0 && (
+  <>
+    <h3>周期套餐（流量按月重置）</h3>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>套餐</th><th class="num">月流量</th>{cols.map((c) => <th class="num">{c}</th>)}<th class="num">年付折月</th><th class="num">月付每GB</th></tr>
+        </thead>
+        <tbody>
+          {p.cyclic.map((x) => {
+            const y = price(x, '年付');
+            const m = price(x, '月付');
+            return (
+              <tr>
+                <td>{x.name}{x.note && <span class="tag red">{x.note}</span>}</td>
+                <td class="num">{x.gbPerMonth} GB</td>
+                {cols.map((c) => <td class="num">{price(x, c) !== undefined ? yuan(price(x, c)) : '—'}</td>)}
+                <td class="num">{y ? `≈${yuan(y / 12)}` : '—'}</td>
+                <td class="num">{m ? `≈${yuan(m / x.gbPerMonth)}` : '—'}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">年付折月 = 年付总价 ÷ 12，是换算值而非可单独购买的月付价；月付每 GB = 月付价 ÷ 月流量。“—”表示资料未列出该周期价格。</p>
+  </>
+)}
+{p.longCycle.length > 0 && (
+  <p class="small"><strong>长周期说明（品牌资料原文要点）：</strong>{p.longCycle.join('；')}</p>
+)}
+{p.mini.length > 0 && (
+  <>
+    <h3>年付小包</h3>
+    <div class="table-scroll"><table>
+      <thead><tr><th>名称</th><th class="num">每月流量</th><th class="num">年付价格</th><th class="num">折合每月</th><th>说明</th></tr></thead>
+      <tbody>{p.mini.map((x) => <tr><td>{x.name}</td><td class="num">{x.gbPerMonth} GB</td><td class="num">{yuan(x.yearPrice)}</td><td class="num">≈{yuan(x.yearPrice / 12)}</td><td>{x.note ?? '—'}</td></tr>)}</tbody>
+    </table></div>
+  </>
+)}
+{p.packs.length > 0 && (
+  <>
+    <h3>不限时流量包（一次性，流量不过期）</h3>
+    <div class="table-scroll"><table>
+      <thead><tr><th>名称</th><th class="num">总流量</th><th class="num">价格</th><th class="num">每 GB</th><th>说明</th></tr></thead>
+      <tbody>{p.packs.map((x) => <tr><td>{x.name}</td><td class="num">{x.gb} GB</td><td class="num">{yuan(x.price)}</td><td class="num">≈{yuan(x.price / x.gb)}</td><td>{x.note ?? '—'}</td></tr>)}</tbody>
+    </table></div>
+  </>
+)}
+{p.custom.length > 0 && (
+  <>
+    <h3>独享 / 定制线路</h3>
+    <div class="table-scroll"><table>
+      <thead><tr><th>名称</th><th class="num">每月流量</th><th class="num">月价</th><th>说明</th></tr></thead>
+      <tbody>{p.custom.map((x) => <tr><td>{x.name}</td><td class="num">{'gbPerMonth' in x && x.gbPerMonth ? `${x.gbPerMonth} GB` : '按需定制'}</td><td class="num">{yuan(x.monthPrice)}</td><td>{x.note ?? '—'}</td></tr>)}</tbody>
+    </table></div>
+  </>
+)}

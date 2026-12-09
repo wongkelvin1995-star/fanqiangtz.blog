@@ -1,0 +1,307 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PriceOverview from '../components/PriceOverview.astro';
+import Calculators from '../components/Calculators.astro';
+import ArticleList from '../components/ArticleList.astro';
+import FaqList from '../components/FaqList.astro';
+import SpeedtestList from '../components/SpeedtestList.astro';
+import HomeBlock from '../components/HomeBlock.astro';
+import OfficialLink from '../components/OfficialLink.astro';
+import { getCollection, getEntry, render } from 'astro:content';
+import { SITE } from '../data/site';
+import { brands, defaultOrder, speedtests, stats, yuan, completeness, subscriptionLabel } from '../utils/data';
+import { getArticles } from '../utils/content';
+import faq from '../data/faq.json';
+import { featured, slotRows, slotUse } from '../utils/home-featured';
+
+const articles = await getArticles();
+const s = stats(articles.length);
+const notes = await getCollection('brandNotes');
+const note = (slug: string) => notes.find((n) => n.data.slug === slug)?.data;
+const blockIds = ['what-is-fanqiang', 'what-is-ladder', 'what-is-navigation', 'budget', 'value', 'traffic', 'billing', 'airport-vpn', 'lines', 'nodes', 'speedtest-reading', 'environment', 'risk', 'knowledge', 'about-anan'] as const;
+const B: Record<string, { title: string; Content: any }> = {};
+for (const id of blockIds) {
+  const e = await getEntry('home', id);
+  if (!e) throw new Error(`缺少首页内容块 ${id}`);
+  B[id] = { title: e.data.title, Content: (await render(e)).Content };
+}
+const host = (u: string) => new URL(u).hostname;
+const needGroups = [
+  { t: '入门预算（月付 ≤ ¥20）', list: brands.filter((b) => (b.derived.minMonthly ?? 99) <= 20) },
+  { t: '大流量（最高档 ≥ 1500 GB/月）', list: brands.filter((b) => (b.derived.maxGB ?? 0) >= 1500) },
+  { t: '有年付小包', list: brands.filter((b) => b.derived.miniYear) },
+  { t: '有不限时流量包', list: brands.filter((b) => b.derived.hasPacks) },
+  { t: '可用订阅/第三方客户端（含需确认）', list: brands.filter((b) => ['yes', 'ask'].includes(b.devices.subscriptionLevel) || ['yes', 'ask'].includes(b.devices.thirdPartyLevel)) },
+  { t: '有站长测速资料', list: brands.filter((b) => b.derived.hasLatencyChart || b.derived.hasOwnerTest) },
+  { t: '资料载明退款渠道', list: brands.filter((b) => b.service.refund && !/不支持|未见|未公布/.test(b.service.refund)) },
+  { t: '支持 Linux 或路由器', list: brands.filter((b) => b.devices.platforms.some((p) => /linux|路由/i.test(p))) },
+];
+const recGroups = [
+  { t: '入门预算参考', rule: '最低已知月付', list: [...brands].sort((a, b) => (a.derived.minMonthly ?? 99) - (b.derived.minMonthly ?? 99) || a.order - b.order).slice(0, 3), v: (b: (typeof brands)[number]) => yuan(b.derived.minMonthly) },
+  { t: '年付每 GB 成本参考', rule: '年付价÷12÷月流量', list: [...brands].filter((b) => b.derived.bestYearlyPerGB).sort((a, b) => (a.derived.bestYearlyPerGB ?? 9) - (b.derived.bestYearlyPerGB ?? 9)).slice(0, 3), v: (b: (typeof brands)[number]) => `¥${b.derived.bestYearlyPerGB}/GB` },
+  { t: '大流量参考', rule: '最高月流量档', list: [...brands].sort((a, b) => (b.derived.maxGB ?? 0) - (a.derived.maxGB ?? 0) || a.order - b.order).slice(0, 3), v: (b: (typeof brands)[number]) => `${b.derived.maxGB} GB` },
+];
+const lastArticle =articles.reduce((m, a) => (a.data.updated > m ? a.data.updated : m), articles[0].data.updated).toISOString().slice(0, 10);
+const modules = [
+  ['m-intro', '翻墙梯子导读'], ['m-featured', '热门机场推荐'], ['m-timeslot', '分时段机场参考'], ['m-what', '什么是翻墙 / 梯子 / 导航'], ['m-nav', '梯子导航总入口'], ['m-needs', '按需求分类'], ['m-brands', '完整品牌介绍'], ['m-official', '品牌官网信息'],
+  ['m-price', '套餐价格对比'], ['m-budget', '预算与性价比'], ['m-calc', '成本计算器'], ['m-network', '网络知识'], ['m-speed', '测速研究中心'], ['m-knowledge', '知识百科'], ['m-risk', '消费风险'], ['m-articles', '25 篇原创文章'], ['m-faq', '35 条常见问题'], ['m-about', '关于作者与编辑标准'],
+];
+const schema = [
+  { '@type': 'WebSite', '@id': SITE.url + '/#website', name: SITE.name, alternateName: SITE.englishName, url: SITE.url + '/', inLanguage: 'zh-CN', description: SITE.description, publisher: { '@id': SITE.url + '/#org' } },
+  { '@type': 'Organization', '@id': SITE.url + '/#org', name: SITE.name, url: SITE.url + '/', logo: SITE.url + '/favicon.svg' },
+  { '@type': 'Blog', '@id': SITE.url + '/#blog', name: SITE.name, url: SITE.url + '/', inLanguage: 'zh-CN', author: { '@type': 'Person', name: SITE.author, url: SITE.url + SITE.authorPath } },
+  { '@type': 'WebPage', '@id': SITE.url + '/#home', name: SITE.homeTitle, url: SITE.url + '/', isPartOf: { '@id': SITE.url + '/#website' }, dateModified: lastArticle, inLanguage: 'zh-CN' },
+];
+---
+<BaseLayout title={SITE.homeTitle} description={SITE.description} path="/" schema={schema}>
+  <div class="portal">
+    <aside class="portal-left">
+      <nav class="sidenav" aria-label="首页栏目">
+        <h2>本页栏目</h2>
+        <ul>{modules.map(([id, t]) => <li><a href={`#${id}`}>{t}</a></li>)}</ul>
+        <h2>热门品牌资料</h2>
+        <ul>{defaultOrder.slice(0, 8).map((b) => <li><a href={`/brands/${b.slug}/`}>{b.name}</a></li>)}</ul>
+      </nav>
+    </aside>
+
+    <div class="portal-main">
+      <!-- 模块 02 核心 SEO 标题区 -->
+      <section class="hero" id="m-intro">
+        <p class="kicker">机场推荐 · 翻墙梯子 · 梯子导航 · 消费者研究</p>
+        <h1>{SITE.homeH1}</h1>
+        <p class="subtitle">{SITE.tagline}</p>
+        <div class="hero-intro">
+          <p><a href="/ladder/">翻墙梯子</a>是由{SITE.author}编辑、专注于<a href="/recommend/">机场推荐</a>、<a href="/fanqiang/">翻墙知识</a>、<a href="/navigation/">梯子导航</a>及网络服务选购研究的中文博客。本站整理了 {s.brands} 家机场品牌的资料、套餐价格、节点分布、网络延迟记录及服务特点，帮助读者认识不同机场品牌之间的区别。</p>
+          <p>不同的机场品牌具有不同的服务定位、流量套餐、网络线路及适用场景。部分机场更侧重日常网络连接与长期使用，部分以大流量套餐及价格为主要特点，还有一些品牌值得从跨境办公、AI 工具、影音娱乐及不同网络时段的连接表现来比较。各品牌的套餐与价格可在<a href="/pricing/">机场套餐价格对比</a>中逐项查看。</p>
+          <p>在本站的机场推荐与梯子导航体系中，重点关注<a href="/brands/lingdongyun/">灵动云</a>、<a href="/brands/twilight/">暮光加速</a>、<a href="/brands/flyv/">FLYV</a>、<a href="/brands/wavenet/">浪网</a>、<a href="/brands/invisible/">隐形人</a>及<a href="/brands/laddercloud/">梯子云</a>六个机场品牌，通过品牌资料整理、套餐价格分析及已有的<a href="/speedtest/">机场节点测试</a>记录，帮助读者了解各品牌的核心特点；全部品牌的编辑推荐顺序见<a href="#m-brands">机场排行榜</a>。</p>
+          <p>无论是刚开始了解翻墙梯子的新手，还是需要长期使用网络服务的用户，都可以根据自己的预算、流量需求、设备兼容性、网络使用时间及服务特点，通过本站的梯子导航与机场推荐内容进行比较。</p>
+          <p>本站目前整理了凌晨（01:00–02:00）、早间通勤（07:00–08:00）、午间（11:00–12:00）、下午办公（14:00–15:00）、傍晚（17:00–18:00）及晚间高峰（20:00–21:00）等时段的节点延迟记录，深夜 22:00–23:00 时段待补充，详见下方<a href="#m-timeslot">分时段对照表</a>。这些记录都是单次观察，只能作为选购参考。</p>
+          <p class="small muted">商业关系说明：本站链接到各品牌的“访问”地址均为推广链接，读者通过这些链接购买时本站可能获得返利；部分品牌可能涉及商业推广或经营关联。推荐内容属于编辑选购参考，不代表独立性能排名，详见<a href="/disclosure/">推广披露</a>。</p>
+        </div>
+        <div class="hero-links">
+          <a class="btn primary" href="/navigation/">打开梯子导航</a>
+          <a class="btn" href="/fanqiang/">什么是翻墙</a>
+          <a class="btn" href="/ladder/">什么是翻墙梯子</a>
+          <a class="btn" href="/guides/beginners/">新手指南</a>
+        </div>
+        <!-- 模块 03 研究与资料统计（构建时由数据计算） -->
+        <div class="statgrid" aria-label="网站资料统计">
+          <div><strong>{s.brands}</strong><span>已收录品牌</span></div>
+          <div><strong>{s.plans}</strong><span>已整理套餐（含小包、流量包、定制）</span></div>
+          <div><strong>{s.articles}</strong><span>原创研究文章</span></div>
+          <div><strong>{s.speedtests}</strong><span>测速档案（{s.speedImages} 份带图）</span></div>
+          <div><strong>{faq.length}</strong><span>常见问题</span></div>
+          <div><strong>{s.dataDate}</strong><span>品牌资料日期</span></div>
+        </div>
+        <!-- 模块 04 快捷主题导航 -->
+        <ul class="quicknav" aria-label="快捷主题导航">
+          <li><a href="/knowledge/"><strong>知识百科</strong><span>翻墙、梯子、代理、节点</span></a></li>
+          <li><a href="/guides/beginners/"><strong>新手入门</strong><span>从零读懂导航资料</span></a></li>
+          <li><a href="/brands/"><strong>品牌资料</strong><span>{s.brands} 家独立资料页</span></a></li>
+          <li><a href="/pricing/"><strong>价格研究</strong><span>月付 {yuan(s.minMonthly)} 起的价格表</span></a></li>
+          <li><a href="/speedtest/"><strong>测速研究</strong><span>{s.speedtests} 份延迟档案</span></a></li>
+          <li><a href="/risk-watch/"><strong>消费风险</strong><span>退款、试用与付款条款</span></a></li>
+          <li><a href="/compare/"><strong>设备与对比</strong><span>系统、订阅与客户端政策</span></a></li>
+          <li><a href="/tools/"><strong>计算工具</strong><span>年付折月、每 GB 成本</span></a></li>
+        </ul>
+      </section>
+
+      <!-- 热门机场推荐：六家重点品牌（站长指定顺序） -->
+      <div class="section-head" id="m-featured"><h2>热门机场推荐与分时段梯子选购指南</h2><a href="/recommend/">机场推荐依据 →</a></div>
+      <p class="small muted">以下六家为本站机场推荐与梯子导航中重点关注的品牌，按站长指定顺序展示；价格、线路与节点为品牌资料库（{SITE.dataDate}）中品牌方提供的信息，延迟为站长提供的单次记录。这是编辑选购参考，不是统一条件下的测试排名。</p>
+      <div class="featured-list">
+        {featured.map((f, i) => (
+          <article class="featured-item">
+            <h3><span class="rank-no">{i + 1}</span><a href={`/brands/${f.slug}/`}>{f.label}</a><span class="angle">——{f.angle}</span></h3>
+            <p class="featured-meta"><strong>{f.slotKind}：{f.slot}</strong>（北京时间）· 月付 {yuan(f.b.derived.minMonthly)} 起 · 每月 {f.b.derived.entryGB}–{f.b.derived.maxGB} GB · 节点 {f.b.nodes.count ?? '—'} 个</p>
+            <p>{f.body}{f.pending && <strong>待补充测试。</strong>}</p>
+            {f.disclosure && <p class="small muted"><strong>商业关系披露：</strong>{f.disclosure}</p>}
+            <p class="small"><a href={`/brands/${f.slug}/`}>{f.label} 品牌详情</a>{f.test && <> · <a href={`/speedtest/${f.test.id}/`}>延迟测试档案</a></>}{f.b.affiliateUrl && <> · <a href={f.b.affiliateUrl} rel="sponsored nofollow noopener" target="_blank">访问（推广链接）</a></>}</p>
+          </article>
+        ))}
+      </div>
+
+      <!-- 分时段机场推荐对照表 -->
+      <div class="section-head" id="m-timeslot"><h2>不同网络使用时段的机场推荐参考</h2><a href="/speedtest/">机场节点测试 →</a></div>
+      <div class="table-scroll">
+        <table class="timeslot-table">
+          <thead><tr><th>网络使用时段（北京时间）</th><th>使用需求</th><th>参考机场品牌</th><th class="num">历史平均延迟</th><th>节点响应情况</th><th>测试资料来源</th><th>详情</th></tr></thead>
+          <tbody>
+            {slotRows.map(({ slot, t, b }) => (
+              <tr>
+                <td class="nowrap" data-label="时段"><strong>{slot}</strong></td>
+                <td data-label="使用需求">{slotUse[slot] ?? '—'}</td>
+                <td data-label="参考品牌"><a href={`/brands/${b.slug}/`}>{b.slug === 'flyv' ? 'FLYV' : b.name}</a></td>
+                <td class="num" data-label="平均延迟">{t ? `${t.avg} ms` : '待补充'}</td>
+                <td data-label="节点响应">{t ? `${t.responded}/${t.total} 响应${t.timeouts ? `，${t.timeouts} 个超时` : ''}` : '待补充测试'}</td>
+                <td class="small" data-label="资料来源">{t ? <>{(t.source ?? '站长提供').replace(/（.*）$/, '')}<br />{t.dateExact ?? t.dateText.replace('之间（具体日期未注明）', '间，日期未注明')}</> : '站长原图未提供'}</td>
+                <td class="small" data-label="详情">{t ? <a href={`/speedtest/${t.id}/`}>测试档案</a> : <a href={`/brands/${b.slug}/`}>品牌详情</a>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="small muted table-notes">
+        <li>时段为已有记录的观察时间，不代表品牌只能在该时段使用，也不代表经过长期对照验证的最佳使用时间。</li>
+        <li>各记录在不同日期、不同时段分别测试，测试运营商与设备未注明，不能据此对品牌做横向排名。</li>
+        <li>单次客户端延迟记录不能证明下载速度、流媒体播放能力或长期稳定性；图片中没有显示的指标本站一律不推算。</li>
+      </ul>
+
+      <!-- 模块 05–07 -->
+      <div class="section-head" id="m-what"><h2>先认识概念：翻墙、梯子与梯子导航</h2><a href="/knowledge/">知识百科 →</a></div>
+      <div class="explainer">
+        <article><h3><a href="/fanqiang/">{B['what-is-fanqiang'].title}</a></h3><div class="prose"><HomeBlock id="what-is-fanqiang" /></div></article>
+        <article><h3><a href="/ladder/">{B['what-is-ladder'].title}</a></h3><div class="prose"><HomeBlock id="what-is-ladder" /></div></article>
+        <article><h3><a href="/navigation/">{B['what-is-navigation'].title}</a></h3><div class="prose"><HomeBlock id="what-is-navigation" /></div></article>
+      </div>
+
+      <!-- 模块 08 梯子导航品牌总入口 -->
+      <div class="section-head" id="m-nav"><h2>梯子导航：{s.brands} 家品牌总入口</h2><a href="/navigation/">进入导航中心筛选 →</a></div>
+      <p class="small muted">默认顺序：资料完整度 → 最低已知月付（公开规则，无推广加权）。“访问”均为推广链接。</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>品牌</th><th class="num">月付起</th><th class="num">入门流量</th><th class="num">最高档</th><th>线路（宣称）</th><th>订阅政策</th><th>测速</th><th>资料日期</th></tr></thead>
+          <tbody>
+            {defaultOrder.map((b) => (
+              <tr>
+                <td><a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a></td>
+                <td class="num">{yuan(b.derived.minMonthly)}</td>
+                <td class="num">{b.derived.entryGB} GB</td>
+                <td class="num">{b.derived.maxGB} GB</td>
+                <td>{(b.nodes.lineType || '分地区专线').replace(/（.*?）/g, '')}</td>
+                <td>{subscriptionLabel[b.devices.subscriptionLevel]}</td>
+                <td>{b.derived.hasLatencyChart || b.derived.hasOwnerTest ? '站长' : b.derived.hasProviderTest ? '品牌方' : '暂无'}</td>
+                <td class="nowrap">{b.checkedAt}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 模块 09 需求分类 + 模块 10/11 搜索与筛选入口 -->
+      <div class="section-head" id="m-needs"><h2>梯子导航需求分类与搜索</h2><a href="/navigation/">完整筛选器 →</a></div>
+      <form action="/navigation/" method="get" class="site-search" role="search" style="max-width:none;margin-bottom:16px">
+        <label class="sr-only" for="home-q">在梯子导航中搜索品牌</label>
+        <input id="home-q" name="q" type="search" placeholder="输入品牌名称、英文名、别名或线路（如 IEPL、VLESS）" />
+        <button type="submit">搜索品牌</button>
+      </form>
+      <div class="two-col">
+        {needGroups.map((g) => (
+          <div class="mini-article">
+            <h3>{g.t}<span class="muted small">（{g.list.length}）</span></h3>
+            <p class="small">{g.list.length ? g.list.map((b, i) => <>{i > 0 && '、'}<a href={`/brands/${b.slug}/`}>{b.name}</a></>) : '暂无符合资料的品牌'}</p>
+          </div>
+        ))}
+      </div>
+      <p class="small muted">分类完全依据品牌资料库字段自动生成；“资料未说明”的品牌不会被归入对应分类。导航中心还可按预算、计费周期、流量、线路、协议、设备、测速资料组合筛选。</p>
+
+      <!-- 模块 13 完整机场品牌介绍 -->
+      <div class="section-head" id="m-brands"><h2>完整品牌介绍</h2><a href="/brands/">品牌大全 →</a></div>
+      <p class="small muted">本栏按站长编辑推荐顺序排列（品牌资料库 {SITE.dataDate} 版“排名”），是编辑选择，不是测速或统一条件下的测试排名；各访问链接均为推广链接，本站可能获得返利，详见<a href="/disclosure/">推广披露</a>。按价格、流量等条件排序请用<a href="/navigation/">梯子导航</a>。</p>
+      {brands.map((b) => {
+        const n = note(b.slug);
+        return (
+          <article class="brand-row">
+            <span class="mono" aria-hidden="true">{b.mono}</span>
+            <div>
+              <h3><span class="rank-no">{b.order}</span><a href={`/brands/${b.slug}/`}>{b.name}</a>{b.englishName && <span class="muted small" style="font-weight:400"> · {b.englishName}</span>}</h3>
+              <p>{n?.summary}</p>
+              <p class="small muted">月付 {yuan(b.derived.minMonthly)} 起 · {b.derived.cycles.length} 种计费周期 · 节点 {b.nodes.count ?? '—'}{b.nodes.countPlus ? '+' : ''} 个 · 资料完整度 {completeness(b)}/9 · <a href={`/brands/${b.slug}/`}>品牌详情</a> · {b.affiliateUrl && <a href={b.affiliateUrl} rel="sponsored nofollow noopener" target="_blank">访问（推广链接）</a>}</p>
+            </div>
+          </article>
+        );
+      })}
+
+      <!-- 模块 14 品牌官网信息导航 -->
+      <div class="section-head" id="m-official"><h2>品牌官网信息导航</h2><a href="/official-verification/">官网真伪核查 →</a></div>
+      <p class="notice">下表“官网地址”为站长核实的品牌官网（点击在新窗口打开，不带邀请码）；“推广注册链接域名”是本站使用的带邀请码推广链接所在域名，与官网域名不同属正常情况。付款前请再次核对浏览器地址栏中的域名。</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th>品牌</th><th>官网地址</th><th>推广注册链接域名</th></tr></thead>
+        <tbody>{brands.map((b) => <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td><OfficialLink brand={b} /></td><td>{b.affiliateUrl && <span class="tag sponsored">{host(b.affiliateUrl)}</span>}</td></tr>)}</tbody>
+      </table></div>
+
+      <!-- 模块 15 价格对比表 -->
+      <div class="section-head" id="m-price"><h2>梯子套餐价格对比表</h2><a href="/pricing/">价格研究 →</a></div>
+      <PriceOverview />
+
+      <!-- 模块 16–18、20 -->
+      <div class="section-head" id="m-budget"><h2>预算、性价比、流量与计费周期研究</h2><a href="/guides/">选购指南 →</a></div>
+      <div class="two-col">
+        <article class="mini-article"><h3><a href="/budget/">{B.budget.title}</a></h3><div class="prose"><HomeBlock id="budget" /></div></article>
+        <article class="mini-article"><h3><a href="/articles/value-ladder/">{B.value.title}</a></h3><div class="prose"><HomeBlock id="value" /></div></article>
+        <article class="mini-article"><h3><a href="/traffic/">{B.traffic.title}</a></h3><div class="prose"><HomeBlock id="traffic" /></div></article>
+        <article class="mini-article"><h3><a href="/articles/monthly-vs-yearly/">{B.billing.title}</a></h3><div class="prose"><HomeBlock id="billing" /></div></article>
+      </div>
+
+      <!-- 模块 19 成本计算器 -->
+      <div class="section-head" id="m-calc"><h2>梯子套餐成本计算器</h2><a href="/tools/">全部工具 →</a></div>
+      <Calculators compact />
+
+      <!-- 模块 21–23 -->
+      <div class="section-head" id="m-network"><h2>网络知识：梯子、机场、VPN、线路与节点</h2><a href="/network/">节点与线路 →</a></div>
+      <article class="mini-article"><h3><a href="/knowledge/airport-vpn/">{B['airport-vpn'].title}</a></h3><div class="prose article-body"><HomeBlock id="airport-vpn" /></div></article>
+      <div class="two-col">
+        <article class="mini-article"><h3><a href="/network/">{B.lines.title}</a></h3><div class="prose"><HomeBlock id="lines" /></div></article>
+        <article class="mini-article"><h3><a href="/network/">{B.nodes.title}</a></h3><div class="prose"><HomeBlock id="nodes" /></div></article>
+      </div>
+
+      <!-- 模块 24–26 -->
+      <div class="section-head" id="m-speed"><h2>梯子网络测速研究中心</h2><a href="/speedtest/">全部测速档案 →</a></div>
+      <SpeedtestList />
+      <div class="two-col">
+        <article class="mini-article"><h3><a href="/speedtest/">{B['speedtest-reading'].title}</a></h3><div class="prose"><HomeBlock id="speedtest-reading" /></div></article>
+        <article class="mini-article"><h3><a href="/articles/why-speedtest-varies/">{B.environment.title}</a></h3><div class="prose"><HomeBlock id="environment" /></div></article>
+      </div>
+
+      <!-- 模块 27–28 -->
+      <div class="section-head" id="m-knowledge"><h2>{B.knowledge.title}</h2><a href="/knowledge/">进入百科 →</a></div>
+      <div class="prose"><HomeBlock id="knowledge" /></div>
+      <div class="section-head" id="m-risk"><h2>{B.risk.title}</h2><a href="/risk-watch/">消费风险观察 →</a></div>
+      <div class="prose"><HomeBlock id="risk" /></div>
+
+      <!-- 模块 29 -->
+      <div class="section-head" id="m-articles"><h2>{articles.length} 篇原创文章</h2><a href="/articles/">文章中心 →</a></div>
+      <ArticleList />
+
+      <!-- 模块 30 -->
+      <div class="section-head" id="m-faq"><h2>{faq.length} 条常见问题</h2><a href="/faq/">全部 FAQ →</a></div>
+      <FaqList />
+
+      <!-- 模块 31 -->
+      <div class="section-head" id="m-about"><h2>{B['about-anan'].title}</h2><a href="/about/">关于本站 →</a></div>
+      <div class="prose"><HomeBlock id="about-anan" /></div>
+    </div>
+
+    <aside class="portal-right rightcol">
+      <section>
+        <h2>研究推荐（公开规则）</h2>
+        {recGroups.map((g) => (
+          <>
+            <p class="small" style="margin:8px 0 2px"><strong>{g.t}</strong> <span class="muted">· {g.rule}</span></p>
+            <ol class="ranklist">{g.list.map((b) => <li><a href={`/brands/${b.slug}/`}>{b.name}</a><span class="small muted">{g.v(b)}</span></li>)}</ol>
+          </>
+        ))}
+        <p class="small muted">不是测试排名。<a href="/recommend/">推荐依据说明</a></p>
+      </section>
+      <section>
+        <h2>最新测速档案</h2>
+        <ul style="padding-left:18px;margin:0;font-size:14px">{speedtests.map((t) => <li><a href={`/speedtest/${t.id}/`}>{t.brandName} {t.timeWindow}</a> <span class="muted">平均 {t.avg} ms</span></li>)}</ul>
+      </section>
+      <section>
+        <h2>新手先读</h2>
+        <ol style="padding-left:18px;margin:0;font-size:14px">
+          <li><a href="/fanqiang/">什么是翻墙</a></li>
+          <li><a href="/ladder/">什么是翻墙梯子</a></li>
+          <li><a href="/knowledge/airport-vpn/">梯子、机场与VPN区别</a></li>
+          <li><a href="/articles/read-navigation-data/">怎样读品牌资料</a></li>
+          <li><a href="/articles/pre-purchase-checklist/">购买前检查清单</a></li>
+        </ol>
+      </section>
+      <section>
+        <h2>使用提醒</h2>
+        <p class="small">使用跨境网络服务前，请了解所在地适用的法律法规及服务条款。本站资料以品牌方提供为主，价格以结算页为准，测速为单次记录。</p>
+        <p class="small"><a href="/disclosure/">推广披露</a> · <a href="/methodology/">编辑标准</a> · <a href="/corrections/">纠错</a></p>
+      </section>
+    </aside>
+  </div>
+</BaseLayout>

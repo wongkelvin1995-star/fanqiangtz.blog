@@ -1,0 +1,16 @@
+---
+import ArticlePage from '../layouts/ArticlePage.astro';
+import { articleAt } from '../utils/content';
+import { brands } from '../utils/data';
+const a = await articleAt('/risk-watch/');
+---
+<ArticlePage article={a} crumbs={[{ name: '消费风险观察', path: '/risk-watch/' }]}>
+  <section slot="before">
+    <h2 class="serif">各品牌退款、试用与付款条款（资料原文）</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>品牌</th><th>退款</th><th>试用</th><th>付款方式</th><th>客服渠道</th></tr></thead>
+      <tbody>{brands.map((b) => <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{b.service.refund ?? '资料未说明'}</td><td>{b.service.trial ?? '资料未说明'}</td><td>{b.service.payment ?? '资料未说明'}</td><td>{b.service.channels ?? '资料未说明'}</td></tr>)}</tbody>
+    </table></div>
+    <p class="small muted">“资料未说明”表示品牌资料库中没有这一项，不代表品牌没有相应政策；购买前请以品牌条款或客服书面答复为准。</p>
+  </section>
+</ArticlePage>

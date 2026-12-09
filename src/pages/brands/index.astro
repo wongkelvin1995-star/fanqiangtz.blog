@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandRow from '../../components/BrandRow.astro';
+import { getCollection } from 'astro:content';
+import { brands } from '../../utils/data';
+import { SITE } from '../../data/site';
+const notes = await getCollection('brandNotes');
+const note = (s: string) => notes.find((n) => n.data.slug === s)?.data;
+const list = [...brands].sort((a, b) => a.order - b.order);
+const itemList = { '@type': 'ItemList', name: '梯子品牌大全', numberOfItems: list.length, itemListElement: list.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, url: new URL(`/brands/${b.slug}/`, SITE.url).href })) };
+---
+<BaseLayout title={`梯子品牌大全｜${list.length} 家梯子品牌资料、套餐与核查状态｜翻墙梯子`} description={`翻墙梯子品牌大全收录 ${list.length} 家梯子品牌的资料：入门月付价、流量档位、线路宣称、订阅链接政策、退款条款与测速资料情况，每家附独立资料页与推广披露。`} path="/brands/" crumbs={[{ name: '品牌大全', path: '/brands/' }]} schema={[itemList]}>
+  <header class="page-head">
+    <p class="kicker">Global Airport Database · 品牌资料库</p>
+    <h1>梯子品牌大全：{list.length} 家品牌资料库</h1>
+    <p class="lede">按站长编辑推荐顺序排列（品牌资料库中的“排名”，是编辑选择，不是测速或测试排名）。每家品牌都有独立资料页，包含完整套餐表、线路与节点宣称、客户端政策、退款与客服条款、测速记录和本站编辑解读。</p>
+    <p class="meta-line"><span>资料日期：{SITE.dataDate}</span><span>核查状态：官网地址由站长核实；价格、线路、节点等为品牌方提供，本站未独立核实</span><span><a href="/navigation/">需要筛选？前往梯子导航</a></span></p>
+  </header>
+  <nav aria-label="品牌索引" class="box alt" style="margin-bottom:12px">
+    {list.map((b) => <a href={`#brand-${b.slug}`} class="tag" style="text-decoration:none">{b.name}</a>)}
+  </nav>
+  {list.map((b) => { const n = note(b.slug); return <BrandRow brand={b} summary={n?.summary} suits={n?.suits} cautions={n?.cautions} tags={n?.tags} headingLevel="h2" />; })}
+</BaseLayout>

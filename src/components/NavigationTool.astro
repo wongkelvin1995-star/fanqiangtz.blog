@@ -1,0 +1,188 @@
+---
+import { getCollection } from 'astro:content';
+import BrandRow from './BrandRow.astro';
+import { defaultOrder, completeness } from '../utils/data';
+const notes = await getCollection('brandNotes');
+const noteOf = (slug: string) => notes.find((n) => n.data.slug === slug)?.data;
+const rows = defaultOrder.map((b) => {
+  const n = noteOf(b.slug);
+  const line = [b.nodes.lineType ?? '', ...b.nodes.lineDetail].join(' ');
+  return {
+    b, n,
+    attrs: {
+      'data-name': [b.name, b.englishName ?? '', ...b.aliases, ...(n?.tags ?? []), line, b.nodes.protocol ?? '', b.positioning ?? ''].join(' ').toLowerCase(),
+      'data-min': b.derived.minMonthly ?? 999,
+      'data-maxgb': b.derived.maxGB ?? 0,
+      'data-entrygb': b.derived.entryGB ?? 0,
+      'data-ypg': b.derived.bestYearlyPerGB ?? 999,
+      'data-score': completeness(b),
+      'data-order': b.order,
+      'data-cycles': b.derived.cycles.join(','),
+      'data-mini': b.derived.miniYear ? 1 : 0,
+      'data-packs': b.derived.hasPacks ? 1 : 0,
+      'data-custom': b.derived.hasCustom ? 1 : 0,
+      'data-line': line.toUpperCase(),
+      'data-proto': (b.nodes.protocol ?? '').toUpperCase(),
+      'data-platforms': b.devices.platforms.join(',').toLowerCase(),
+      'data-sub': ['yes', 'ask'].includes(b.devices.subscriptionLevel) || ['yes', 'ask'].includes(b.devices.thirdPartyLevel) ? 1 : 0,
+      'data-test': b.derived.hasLatencyChart || b.derived.hasOwnerTest ? 'owner' : b.derived.hasProviderTest ? 'provider' : 'none',
+      'data-official': b.officialUrl ? 1 : 0,
+      'data-refund': b.service.refund && !/不支持|未见|未公布/.test(b.service.refund) ? 1 : 0,
+    },
+  };
+});
+---
+<div class="nav-tool" data-navtool>
+  <form class="filters" aria-label="梯子导航筛选" onsubmit="return false">
+    <fieldset>
+      <legend><label for="nf-q">品牌搜索</label></legend>
+      <input id="nf-q" type="search" name="q" placeholder="中文名、英文名、别名、线路…" />
+    </fieldset>
+    <fieldset>
+      <legend>预算（最低已知月付）</legend>
+      <label><input type="radio" name="budget" value="999" checked /> 不限</label>
+      <label><input type="radio" name="budget" value="20" /> ¥20 及以下</label>
+      <label><input type="radio" name="budget" value="25" /> ¥25 及以下</label>
+      <label><input type="radio" name="budget" value="30" /> ¥30 及以下</label>
+    </fieldset>
+    <fieldset>
+      <legend>计费周期与套餐形态</legend>
+      <label><input type="checkbox" name="cycle" value="半年付" /> 有半年付</label>
+      <label><input type="checkbox" name="cycle" value="年付" /> 周期套餐有年付</label>
+      <label><input type="checkbox" name="cycle" value="两年付" /> 有两年付及以上</label>
+      <label><input type="checkbox" name="mini" value="1" /> 有年付小包</label>
+      <label><input type="checkbox" name="packs" value="1" /> 有不限时流量包</label>
+      <label><input type="checkbox" name="custom" value="1" /> 有独享/定制线路</label>
+    </fieldset>
+    <fieldset>
+      <legend><label for="nf-traffic">套餐流量</label></legend>
+      <select id="nf-traffic" name="traffic">
+        <option value="0">不限</option>
+        <option value="e150">入门档 ≥150 GB/月</option>
+        <option value="m1000">最高档 ≥1000 GB/月</option>
+        <option value="m1500">最高档 ≥1500 GB/月</option>
+      </select>
+    </fieldset>
+    <fieldset>
+      <legend>线路类型（品牌宣称）</legend>
+      <label><input type="checkbox" name="line" value="IEPL" /> IEPL</label>
+      <label><input type="checkbox" name="line" value="IPLC" /> IPLC</label>
+      <label><input type="checkbox" name="line" value="BGP" /> BGP 优化</label>
+    </fieldset>
+    <fieldset>
+      <legend>服务协议</legend>
+      <label><input type="checkbox" name="proto" value="VLESS" /> VLESS</label>
+      <label><input type="checkbox" name="proto" value="SHADOWSOCKS" /> Shadowsocks</label>
+      <label><input type="checkbox" name="proto" value="TROJAN" /> Trojan</label>
+    </fieldset>
+    <fieldset>
+      <legend>设备兼容性</legend>
+      <label><input type="checkbox" name="plat" value="linux" /> 支持 Linux</label>
+      <label><input type="checkbox" name="plat" value="路由" /> 支持路由器/软路由</label>
+      <label><input type="checkbox" name="sub" value="1" /> 可用订阅/第三方客户端（含需客服确认）</label>
+    </fieldset>
+    <fieldset>
+      <legend>资料与测速</legend>
+      <label><input type="checkbox" name="owner" value="1" /> 有站长测速资料</label>
+      <label><input type="checkbox" name="anytest" value="1" /> 有任意测速资料</label>
+      <label><input type="checkbox" name="refund" value="1" /> 资料载明退款渠道</label>
+      <label><input type="checkbox" name="official" value="1" /> 有站长核实的官网地址</label>
+    </fieldset>
+    <button type="reset" class="btn">重置筛选</button>
+  </form>
+  <div>
+    <div class="result-bar">
+      <span aria-live="polite"><strong data-count>{rows.length}</strong> / {rows.length} 个品牌符合条件</span>
+      <label>排序
+        <select name="sort" data-sort>
+          <option value="default">默认：资料完整度 → 月付价</option>
+          <option value="min">最低已知月付（低→高）</option>
+          <option value="ypg">年付每GB成本（低→高）</option>
+          <option value="maxgb">最高月流量（高→低）</option>
+          <option value="entrygb">入门档流量（高→低）</option>
+          <option value="order">站长编辑推荐顺序</option>
+        </select>
+      </label>
+    </div>
+    <p class="small muted" style="margin:8px 0 0">默认顺序按公开规则计算：先看资料完整度（测速、退款、客服、付款、协议、倍率等字段是否齐全），再看最低已知月付价格。不含付费推广加权，也不是测试排名。所有品牌访问链接均为推广链接。</p>
+    <div data-list>
+      {rows.map(({ b, n, attrs }) => (
+        <div class="nav-item" {...attrs}>
+          <BrandRow brand={b} summary={n?.summary} suits={n?.suits} cautions={n?.cautions} tags={n?.tags} />
+        </div>
+      ))}
+    </div>
+    <p class="empty" data-empty hidden>没有品牌同时满足这些条件。请放宽筛选，或<a href="/brands/">查看全部品牌</a>。</p>
+  </div>
+</div>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-navtool]');
+  if (root) {
+    const form = root.querySelector('form')!;
+    const list = root.querySelector<HTMLElement>('[data-list]')!;
+    const items = [...list.querySelectorAll<HTMLElement>('.nav-item')];
+    const countEl = root.querySelector('[data-count]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const sortSel = root.querySelector<HTMLSelectElement>('[data-sort]')!;
+    const q = form.querySelector<HTMLInputElement>('input[name=q]')!;
+    const params = new URLSearchParams(location.search);
+    if (params.get('q')) q.value = params.get('q')!;
+    const checked = (name: string) => [...form.querySelectorAll<HTMLInputElement>(`input[name=${name}]:checked`)].map((i) => i.value);
+    const num = (el: HTMLElement, k: string) => Number(el.dataset[k]);
+    function apply() {
+      const text = q.value.trim().toLowerCase();
+      const budget = Number(checked('budget')[0] ?? 999);
+      const cycles = checked('cycle');
+      const lines = checked('line');
+      const protos = checked('proto');
+      const plats = checked('plat');
+      const traffic = (form.querySelector<HTMLSelectElement>('[name=traffic]')!).value;
+      const flag = (n: string) => checked(n).length > 0;
+      let shown = 0;
+      for (const el of items) {
+        const d = el.dataset;
+        let ok = !text || text.split(/\s+/).every((t) => d.name!.includes(t));
+        ok &&= num(el, 'min') <= budget;
+        for (const c of cycles) {
+          if (c === '两年付') ok &&= /两年付|三年付/.test(d.cycles!);
+          else ok &&= d.cycles!.split(',').includes(c);
+        }
+        if (flag('mini')) ok &&= d.mini === '1';
+        if (flag('packs')) ok &&= d.packs === '1';
+        if (flag('custom')) ok &&= d.custom === '1';
+        if (traffic === 'e150') ok &&= num(el, 'entrygb') >= 150;
+        if (traffic === 'm1000') ok &&= num(el, 'maxgb') >= 1000;
+        if (traffic === 'm1500') ok &&= num(el, 'maxgb') >= 1500;
+        for (const l of lines) ok &&= d.line!.includes(l);
+        for (const p of protos) ok &&= d.proto!.includes(p);
+        for (const p of plats) ok &&= d.platforms!.includes(p);
+        if (flag('sub')) ok &&= d.sub === '1';
+        if (flag('owner')) ok &&= d.test === 'owner';
+        if (flag('anytest')) ok &&= d.test !== 'none';
+        if (flag('refund')) ok &&= d.refund === '1';
+        if (flag('official')) ok &&= d.official === '1';
+        el.hidden = !ok;
+        if (ok) shown++;
+      }
+      countEl.textContent = String(shown);
+      empty.hidden = shown > 0;
+    }
+    function sort() {
+      const k = sortSel.value;
+      const key: Record<string, (e: HTMLElement) => number> = {
+        default: (e) => -num(e, 'score') * 1000 + num(e, 'min') + num(e, 'order') / 1000,
+        min: (e) => num(e, 'min') + num(e, 'order') / 1000,
+        ypg: (e) => num(e, 'ypg'),
+        maxgb: (e) => -num(e, 'maxgb'),
+        entrygb: (e) => -num(e, 'entrygb'),
+        order: (e) => num(e, 'order'),
+      };
+      items.sort((a, b) => key[k](a) - key[k](b)).forEach((e) => list.appendChild(e));
+    }
+    form.addEventListener('input', apply);
+    form.addEventListener('change', apply);
+    form.addEventListener('reset', () => setTimeout(apply));
+    sortSel.addEventListener('change', sort);
+    apply();
+  }
+</script>

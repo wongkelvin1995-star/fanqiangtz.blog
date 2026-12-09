@@ -1,0 +1,26 @@
+---
+import ArticlePage from '../layouts/ArticlePage.astro';
+import { articleAt } from '../utils/content';
+import { brands, yuan } from '../utils/data';
+const a = await articleAt('/traffic/');
+const top = brands.map((b) => ({ b, p: b.plans.cyclic.reduce((m, x) => (x.gbPerMonth > m.gbPerMonth ? x : m)) })).sort((x, y) => y.p.gbPerMonth - x.p.gbPerMonth);
+const packs = brands.flatMap((b) => b.plans.packs.map((p) => ({ b, p }))).sort((x, y) => x.p.price / x.p.gb - y.p.price / y.p.gb);
+---
+<ArticlePage article={a} crumbs={[{ name: '价格研究', path: '/pricing/' }, { name: '大流量梯子', path: '/traffic/' }]}>
+  <section slot="before">
+    <h2 class="serif">各品牌最高流量档（按月流量从高到低）</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>品牌</th><th>套餐</th><th class="num">月流量</th><th class="num">月付</th><th class="num">年付</th><th class="num">月付每 GB</th><th class="num">年付每 GB</th></tr></thead>
+      <tbody>{top.map(({ b, p }) => {
+        const m = p.prices['月付']; const y = p.prices['年付'];
+        return <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{p.name}</td><td class="num">{p.gbPerMonth} GB</td><td class="num">{yuan(m)}</td><td class="num">{y ? yuan(y) : '—'}</td><td class="num">{m ? `≈${yuan(m / p.gbPerMonth)}` : '—'}</td><td class="num">{y ? `≈${yuan(y / 12 / p.gbPerMonth)}` : '—'}</td></tr>;
+      })}</tbody>
+    </table></div>
+    <h2 class="serif">不限时流量包（按每 GB 成本从低到高）</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>品牌</th><th>名称</th><th class="num">总流量</th><th class="num">价格</th><th class="num">每 GB</th><th>限制</th></tr></thead>
+      <tbody>{packs.map(({ b, p }) => <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{p.name}</td><td class="num">{p.gb} GB</td><td class="num">{yuan(p.price)}</td><td class="num">≈{yuan(p.price / p.gb)}</td><td>{p.note ?? '—'}</td></tr>)}</tbody>
+    </table></div>
+    <p class="small muted">周期套餐流量通常每月重置、不结转；流量包一次性购买、用完为止。两者每 GB 成本不能直接等同比较，详见下文。</p>
+  </section>
+</ArticlePage>

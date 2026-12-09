@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import { speedtests } from '../utils/data';
+const notes = await getCollection('speedtests');
+const order = ['twilight-0100', 'invisible-0700', 'flycat-1100', 'laddercloud-1400', 'flyv-1700', 'lingdongyun-2000'];
+const list = [...speedtests].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+---
+<div>
+  {list.map((t) => {
+    const n = notes.find((x) => x.data.id === t.id)?.data;
+    return (
+      <article class="test-card">
+        {t.image ? <img src={t.image.src} width="160" height="120" alt={n?.imageAlt ?? `${t.brandName} 节点延迟整理图`} loading="lazy" decoding="async" /> : <div class="noimg">本档案无图片<br />仅文字资料</div>}
+        <div>
+          <h3><a href={`/speedtest/${t.id}/`}>{n?.title ?? `${t.brandName} ${t.timeWindow} 节点延迟档案`}</a></h3>
+          <p class="small muted">北京时间 {t.timeWindow} · {t.period} · {t.dateText}</p>
+          <p>{t.total} 个节点，响应 {t.responded}（{t.rate}%），平均 {t.avg} ms，最低 {t.min} ms，最高 {t.max} ms。</p>
+          {n && <p class="small">{n.summary}</p>}
+        </div>
+      </article>
+    );
+  })}
+</div>
+<p class="small muted">各档案分别在不同时段测试，测试条件不一致，不能据此对品牌横向排名。浪网 22:00–23:00 档案待站长补充原图后发布。</p>

@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getArticles } from '../../utils/content';
+const all = await getArticles();
+const paths = ['/guides/beginners/', '/articles/choose-ladder-navigation/', '/articles/read-navigation-data/', '/recommend/', '/budget/', '/articles/value-ladder/', '/traffic/', '/articles/monthly-vs-yearly/', '/articles/pre-purchase-checklist/', '/risk-watch/', '/official-verification/'];
+const list = paths.map((p) => all.find((a) => a.data.canonicalPath === p)!);
+---
+<BaseLayout title="梯子选购指南｜从新手入门到套餐比较的完整路径｜翻墙梯子" description="梯子选购指南：按新手入门、读懂导航资料、预算与性价比、流量与计费周期、购买前检查、消费风险六个步骤组织的选购研究合集。" path="/guides/" crumbs={[{ name: '选购指南', path: '/guides/' }]}>
+  <header class="page-head">
+    <p class="kicker">选购指南</p>
+    <h1>梯子选购指南：按步骤阅读</h1>
+    <p class="lede">下面的顺序就是一条完整的选购路径：先理解概念与导航资料，再根据预算和流量缩小范围，最后核对条款与风险。每一步都有对应的工具或数据表。</p>
+  </header>
+  <ol class="article-list" style="list-style:none;padding:0">
+    {list.map((a, i) => <li><article><h3><span class="num">第 {i + 1} 步</span><a href={a.data.canonicalPath}>{a.data.title}</a></h3><p>{a.data.summary}</p></article></li>)}
+  </ol>
+  <p style="margin-top:20px"><a class="btn primary" href="/tools/">打开选购工具与检查清单</a></p>
+</BaseLayout>
